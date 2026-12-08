@@ -1,0 +1,419 @@
+{
+  "baselineStats": {
+    "totalAudited": 334,
+    "approved": 275,
+    "flagged": 40,
+    "hold": 19,
+    "historicalSavedAmount": 268450
+  },
+  "bills": [
+    {
+      "id": "SEED-DSD-119",
+      "vendorName": "Deccan Spices & Dryfruits",
+      "gstin": "36AABCD5510L1Z7",
+      "invoiceNumber": "DSD-119",
+      "itemName": "W320 Cashew Bulk Tins (10kg x 4)",
+      "previousPrice": 27000,
+      "currentSubtotal": 28000,
+      "cgst": 700,
+      "sgst": 700,
+      "totalGst": 1400,
+      "grandTotal": 29400,
+      "expectedGrandTotal": 29400,
+      "effectiveGstRate": 5,
+      "priceChangePct": 3.7,
+      "status": "APPROVED",
+      "statusHeadline": "Bill is clean, Safe to Pay",
+      "exposureAmount": 0,
+      "itcAtRisk": 0,
+      "rules": {
+        "gstinCheck": {
+          "label": "15-Digit GSTIN Format",
+          "passed": true,
+          "status": "VALID",
+          "detail": "Valid 15-digit GSTIN (36AABCD5510L1Z7) verified for state code 36."
+        },
+        "cgstSgstCheck": {
+          "label": "CGST + SGST = Total GST",
+          "passed": true,
+          "detail": "CGST (₹700) + SGST (₹700) = ₹1,400 (5% effective GST)."
+        },
+        "grandTotalCheck": {
+          "label": "Subtotal + GST = Grand Total",
+          "passed": true,
+          "detail": "Subtotal (₹28,000) + Total GST (₹1,400) = ₹29,400 matches Grand Total ₹29,400."
+        },
+        "duplicateCheck": {
+          "label": "Duplicate Invoice Check",
+          "passed": true,
+          "detail": "Invoice number DSD-119 is unique — no duplicate found in 7 ledger records."
+        },
+        "priceHikeCheck": {
+          "label": ">25% Price Hike Check",
+          "passed": true,
+          "detail": "Price change of +3.7% vs prior ₹27,000 is within the 25% threshold."
+        }
+      },
+      "reasoning": "All deterministic GST and cash-leakage rules passed for Deccan Spices & Dryfruits (DSD-119). CGST (₹700) + SGST (₹700) = ₹1,400 (5% slab) matches Subtotal ₹28,000 + GST = Grand Total ₹29,400. Unit/batch price change of +3.7% vs prior ₹27,000 is within the 25% tolerance. Recommendation: Clear for immediate payout and claim eligible ITC in GSTR-2B.",
+      "disputeEmail": "",
+      "createdAt": "2026-12-03T09:50:00.000Z"
+    },
+    {
+      "id": "SEED-OSL-883",
+      "vendorName": "Om Sai Logistics & Supply",
+      "gstin": "07AAACO1982H1Z1",
+      "invoiceNumber": "OSL-883",
+      "itemName": "Thermal Barcode Labels & Ribbon Pack",
+      "previousPrice": 8000,
+      "currentSubtotal": 11200,
+      "cgst": 1008,
+      "sgst": 1008,
+      "totalGst": 2016,
+      "grandTotal": 13216,
+      "expectedGrandTotal": 13216,
+      "effectiveGstRate": 18,
+      "priceChangePct": 40,
+      "status": "FLAGGED",
+      "statusHeadline": "Duplicate / Wrong GST Math / Price Hike - Do Not Pay",
+      "exposureAmount": 3200,
+      "itcAtRisk": 0,
+      "rules": {
+        "gstinCheck": {
+          "label": "15-Digit GSTIN Format",
+          "passed": true,
+          "status": "VALID",
+          "detail": "Valid 15-digit GSTIN (07AAACO1982H1Z1) verified for state code 07."
+        },
+        "cgstSgstCheck": {
+          "label": "CGST + SGST = Total GST",
+          "passed": true,
+          "detail": "CGST (₹1,008) + SGST (₹1,008) = ₹2,016 (18% effective GST)."
+        },
+        "grandTotalCheck": {
+          "label": "Subtotal + GST = Grand Total",
+          "passed": true,
+          "detail": "Subtotal (₹11,200) + Total GST (₹2,016) = ₹13,216 matches Grand Total ₹13,216."
+        },
+        "duplicateCheck": {
+          "label": "Duplicate Invoice Check",
+          "passed": true,
+          "detail": "Invoice number OSL-883 is unique — no duplicate found in 6 ledger records."
+        },
+        "priceHikeCheck": {
+          "label": ">25% Price Hike Check",
+          "passed": false,
+          "detail": "Subtotal ₹11,200 is +40% higher than previous price ₹8,000 (exceeds 25% cap by ₹1,200)."
+        }
+      },
+      "reasoning": "PRICE HIKE ALERT: Subtotal ₹11,200 is +40% higher than previous price ₹8,000 (exceeds 25% cap by ₹1,200). Estimated cash leakage / exposure prevented by holding payout: ₹3,200. Do NOT release payment until supplier issues a corrected tax invoice.",
+      "disputeEmail": "Subject: URGENT DISPUTE — Payment On Hold | Invoice OSL-883 (Thermal Barcode Labels & Ribbon Pack)\n\nDear Om Sai Logistics & Supply Accounts Team,\n\nDuring our automated pre-payment GST & ledger audit for Invoice OSL-883 (Item: Thermal Barcode Labels & Ribbon Pack, Billed Total: ₹13,216), the following audit exception(s) were detected:\n\n- Unexplained Price Increase (>25%): Subtotal ₹11,200 is +40% higher than previous price ₹8,000 (exceeds 25% cap by ₹1,200).\n\nWe have placed payout of ₹13,216 on hold (estimated discrepancy/exposure: ₹3,200). Please issue a revised credit note / corrected tax invoice at the earliest.\n\nRegards,\nAccounts & Compliance Desk\n(Verified via LedgerGuard AI)",
+      "createdAt": "2026-12-03T08:30:00.000Z"
+    },
+    {
+      "id": "SEED-STM-2026-331",
+      "vendorName": "Surya Textile Mills Surat",
+      "gstin": "24AAECS6411D1Z9",
+      "invoiceNumber": "STM-2026-331",
+      "itemName": "Cotton Poplin Shirting Rolls (500m)",
+      "previousPrice": 38000,
+      "currentSubtotal": 40000,
+      "cgst": 1000,
+      "sgst": 1000,
+      "totalGst": 2000,
+      "grandTotal": 42000,
+      "expectedGrandTotal": 42000,
+      "effectiveGstRate": 5,
+      "priceChangePct": 5.26,
+      "status": "APPROVED",
+      "statusHeadline": "Bill is clean, Safe to Pay",
+      "exposureAmount": 0,
+      "itcAtRisk": 0,
+      "rules": {
+        "gstinCheck": {
+          "label": "15-Digit GSTIN Format",
+          "passed": true,
+          "status": "VALID",
+          "detail": "Valid 15-digit GSTIN (24AAECS6411D1Z9) verified for state code 24."
+        },
+        "cgstSgstCheck": {
+          "label": "CGST + SGST = Total GST",
+          "passed": true,
+          "detail": "CGST (₹1,000) + SGST (₹1,000) = ₹2,000 (5% effective GST)."
+        },
+        "grandTotalCheck": {
+          "label": "Subtotal + GST = Grand Total",
+          "passed": true,
+          "detail": "Subtotal (₹40,000) + Total GST (₹2,000) = ₹42,000 matches Grand Total ₹42,000."
+        },
+        "duplicateCheck": {
+          "label": "Duplicate Invoice Check",
+          "passed": true,
+          "detail": "Invoice number STM-2026-331 is unique — no duplicate found in 5 ledger records."
+        },
+        "priceHikeCheck": {
+          "label": ">25% Price Hike Check",
+          "passed": true,
+          "detail": "Price change of +5.26% vs prior ₹38,000 is within the 25% threshold."
+        }
+      },
+      "reasoning": "All deterministic GST and cash-leakage rules passed for Surya Textile Mills Surat (STM-2026-331). CGST (₹1,000) + SGST (₹1,000) = ₹2,000 (5% slab) matches Subtotal ₹40,000 + GST = Grand Total ₹42,000. Unit/batch price change of +5.26% vs prior ₹38,000 is within the 25% tolerance. Recommendation: Clear for immediate payout and claim eligible ITC in GSTR-2B.",
+      "disputeEmail": "",
+      "createdAt": "2026-12-02T16:45:00.000Z"
+    },
+    {
+      "id": "SEED-NHF-7720",
+      "vendorName": "Navrang Hardware & Fasteners",
+      "gstin": "24AABCN3190P1Z4",
+      "invoiceNumber": "NHF-7720",
+      "itemName": "SS304 Industrial Bolts & Nuts Assortment",
+      "previousPrice": 14500,
+      "currentSubtotal": 15000,
+      "cgst": 1350,
+      "sgst": 1350,
+      "totalGst": 2700,
+      "grandTotal": 17700,
+      "expectedGrandTotal": 17700,
+      "effectiveGstRate": 18,
+      "priceChangePct": 3.45,
+      "status": "APPROVED",
+      "statusHeadline": "Bill is clean, Safe to Pay",
+      "exposureAmount": 0,
+      "itcAtRisk": 0,
+      "rules": {
+        "gstinCheck": {
+          "label": "15-Digit GSTIN Format",
+          "passed": true,
+          "status": "VALID",
+          "detail": "Valid 15-digit GSTIN (24AABCN3190P1Z4) verified for state code 24."
+        },
+        "cgstSgstCheck": {
+          "label": "CGST + SGST = Total GST",
+          "passed": true,
+          "detail": "CGST (₹1,350) + SGST (₹1,350) = ₹2,700 (18% effective GST)."
+        },
+        "grandTotalCheck": {
+          "label": "Subtotal + GST = Grand Total",
+          "passed": true,
+          "detail": "Subtotal (₹15,000) + Total GST (₹2,700) = ₹17,700 matches Grand Total ₹17,700."
+        },
+        "duplicateCheck": {
+          "label": "Duplicate Invoice Check",
+          "passed": true,
+          "detail": "Invoice number NHF-7720 is unique — no duplicate found in 4 ledger records."
+        },
+        "priceHikeCheck": {
+          "label": ">25% Price Hike Check",
+          "passed": true,
+          "detail": "Price change of +3.45% vs prior ₹14,500 is within the 25% threshold."
+        }
+      },
+      "reasoning": "All deterministic GST and cash-leakage rules passed for Navrang Hardware & Fasteners (NHF-7720). CGST (₹1,350) + SGST (₹1,350) = ₹2,700 (18% slab) matches Subtotal ₹15,000 + GST = Grand Total ₹17,700. Unit/batch price change of +3.45% vs prior ₹14,500 is within the 25% tolerance. Recommendation: Clear for immediate payout and claim eligible ITC in GSTR-2B.",
+      "disputeEmail": "",
+      "createdAt": "2026-12-02T13:10:00.000Z"
+    },
+    {
+      "id": "SEED-BWK-412",
+      "vendorName": "Balaji Wholesale Kirana",
+      "gstin": "",
+      "invoiceNumber": "BWK-412",
+      "itemName": "Refined Sunflower Oil 15L Tins (18 Tins)",
+      "previousPrice": 31500,
+      "currentSubtotal": 32400,
+      "cgst": 810,
+      "sgst": 810,
+      "totalGst": 1620,
+      "grandTotal": 34020,
+      "expectedGrandTotal": 34020,
+      "effectiveGstRate": 5,
+      "priceChangePct": 2.86,
+      "status": "HOLD",
+      "statusHeadline": "GSTIN Missing / Doubt - Need Human Check",
+      "exposureAmount": 0,
+      "itcAtRisk": 1620,
+      "rules": {
+        "gstinCheck": {
+          "label": "15-Digit GSTIN Format",
+          "passed": false,
+          "status": "MISSING",
+          "detail": "GSTIN is blank/missing. Input Tax Credit (ITC) cannot be claimed in GSTR-2B without a valid 15-digit GSTIN."
+        },
+        "cgstSgstCheck": {
+          "label": "CGST + SGST = Total GST",
+          "passed": true,
+          "detail": "CGST (₹810) + SGST (₹810) = ₹1,620 (5% effective GST)."
+        },
+        "grandTotalCheck": {
+          "label": "Subtotal + GST = Grand Total",
+          "passed": true,
+          "detail": "Subtotal (₹32,400) + Total GST (₹1,620) = ₹34,020 matches Grand Total ₹34,020."
+        },
+        "duplicateCheck": {
+          "label": "Duplicate Invoice Check",
+          "passed": true,
+          "detail": "Invoice number BWK-412 is unique — no duplicate found in 3 ledger records."
+        },
+        "priceHikeCheck": {
+          "label": ">25% Price Hike Check",
+          "passed": true,
+          "detail": "Price change of +2.86% vs prior ₹31,500 is within the 25% threshold."
+        }
+      },
+      "reasoning": "HOLD FOR HUMAN CHECK: Invoice BWK-412 from Balaji Wholesale Kirana passed core arithmetic (₹34,020), however GSTIN is blank/missing. Input Tax Credit (ITC) cannot be claimed in GSTR-2B without a valid 15-digit GSTIN. Potential Input Tax Credit (ITC) at risk: ₹1,620. Verify supplier registration on the GST portal or obtain a revised GST tax invoice before payment.",
+      "disputeEmail": "Subject: CLARIFICATION NEEDED — GSTIN Verification | Invoice BWK-412 (Refined Sunflower Oil 15L Tins (18 Tins))\n\nDear Balaji Wholesale Kirana Accounts Team,\n\nDuring our automated pre-payment GST & ledger audit for Invoice BWK-412 (Item: Refined Sunflower Oil 15L Tins (18 Tins), Billed Total: ₹34,020), the following audit exception(s) were detected:\n\n- GSTIN Verification Required: GSTIN is blank/missing. Input Tax Credit (ITC) cannot be claimed in GSTR-2B without a valid 15-digit GSTIN.\n\nWe have temporarily held payout of ₹34,020 to protect our GSTR-2B Input Tax Credit (₹1,620). Please share your valid 15-digit GSTIN and an updated tax invoice.\n\nRegards,\nAccounts & Compliance Desk\n(Verified via LedgerGuard AI)",
+      "createdAt": "2026-12-02T10:05:00.000Z"
+    },
+    {
+      "id": "SEED-KPC-2026-508",
+      "vendorName": "Kaveri Packaging & Cartons",
+      "gstin": "29AABCK7742M1Z8",
+      "invoiceNumber": "KPC-2026-508",
+      "itemName": "5-Ply Corrugated Master Cartons (1200 pcs)",
+      "previousPrice": 18000,
+      "currentSubtotal": 24500,
+      "cgst": 2940,
+      "sgst": 2205,
+      "totalGst": 5145,
+      "grandTotal": 30600,
+      "expectedGrandTotal": 29645,
+      "effectiveGstRate": 21,
+      "priceChangePct": 36.11,
+      "status": "FLAGGED",
+      "statusHeadline": "Duplicate / Wrong GST Math / Price Hike - Do Not Pay",
+      "exposureAmount": 8190,
+      "itcAtRisk": 0,
+      "rules": {
+        "gstinCheck": {
+          "label": "15-Digit GSTIN Format",
+          "passed": true,
+          "status": "VALID",
+          "detail": "Valid 15-digit GSTIN (29AABCK7742M1Z8) verified for state code 29."
+        },
+        "cgstSgstCheck": {
+          "label": "CGST + SGST = Total GST",
+          "passed": false,
+          "detail": "CGST (₹2,940) ≠ SGST (₹2,205). Intra-state GST requires equal CGST & SGST split (Sum = ₹5,145)."
+        },
+        "grandTotalCheck": {
+          "label": "Subtotal + GST = Grand Total",
+          "passed": false,
+          "detail": "Subtotal (₹24,500) + GST (₹5,145) = ₹29,645, but invoice states ₹30,600 (overbilled by ₹955)."
+        },
+        "duplicateCheck": {
+          "label": "Duplicate Invoice Check",
+          "passed": true,
+          "detail": "Invoice number KPC-2026-508 is unique — no duplicate found in 2 ledger records."
+        },
+        "priceHikeCheck": {
+          "label": ">25% Price Hike Check",
+          "passed": false,
+          "detail": "Subtotal ₹24,500 is +36.11% higher than previous price ₹18,000 (exceeds 25% cap by ₹2,000)."
+        }
+      },
+      "reasoning": "GST SPLIT ERROR: CGST (₹2,940) ≠ SGST (₹2,205). Intra-state GST requires equal CGST & SGST split (Sum = ₹5,145). TOTAL MATH MISMATCH: Subtotal (₹24,500) + GST (₹5,145) = ₹29,645, but invoice states ₹30,600 (overbilled by ₹955). PRICE HIKE ALERT: Subtotal ₹24,500 is +36.11% higher than previous price ₹18,000 (exceeds 25% cap by ₹2,000). Estimated cash leakage / exposure prevented by holding payout: ₹8,190. Do NOT release payment until supplier issues a corrected tax invoice.",
+      "disputeEmail": "Subject: URGENT DISPUTE — Payment On Hold | Invoice KPC-2026-508 (5-Ply Corrugated Master Cartons (1200 pcs))\n\nDear Kaveri Packaging & Cartons Accounts Team,\n\nDuring our automated pre-payment GST & ledger audit for Invoice KPC-2026-508 (Item: 5-Ply Corrugated Master Cartons (1200 pcs), Billed Total: ₹30,600), the following audit exception(s) were detected:\n\n- CGST/SGST Calculation Issue: CGST (₹2,940) ≠ SGST (₹2,205). Intra-state GST requires equal CGST & SGST split (Sum = ₹5,145).\n- Grand Total Mismatch: Subtotal (₹24,500) + GST (₹5,145) = ₹29,645, but invoice states ₹30,600 (overbilled by ₹955).\n- Unexplained Price Increase (>25%): Subtotal ₹24,500 is +36.11% higher than previous price ₹18,000 (exceeds 25% cap by ₹2,000).\n\nWe have placed payout of ₹30,600 on hold (estimated discrepancy/exposure: ₹8,190). Please issue a revised credit note / corrected tax invoice at the earliest.\n\nRegards,\nAccounts & Compliance Desk\n(Verified via LedgerGuard AI)",
+      "createdAt": "2026-12-01T14:20:00.000Z"
+    },
+    {
+      "id": "SEED-SGE-9914",
+      "vendorName": "Shree Ganesh Electricals",
+      "gstin": "27AAACS8291E1Z2",
+      "invoiceNumber": "SGE-9914",
+      "itemName": "Polycab Copper Wire 2.5mm Coils (40 Units)",
+      "previousPrice": 28000,
+      "currentSubtotal": 30000,
+      "cgst": 2700,
+      "sgst": 2700,
+      "totalGst": 5400,
+      "grandTotal": 35400,
+      "expectedGrandTotal": 35400,
+      "effectiveGstRate": 18,
+      "priceChangePct": 7.14,
+      "status": "APPROVED",
+      "statusHeadline": "Bill is clean, Safe to Pay",
+      "exposureAmount": 0,
+      "itcAtRisk": 0,
+      "rules": {
+        "gstinCheck": {
+          "label": "15-Digit GSTIN Format",
+          "passed": true,
+          "status": "VALID",
+          "detail": "Valid 15-digit GSTIN (27AAACS8291E1Z2) verified for state code 27."
+        },
+        "cgstSgstCheck": {
+          "label": "CGST + SGST = Total GST",
+          "passed": true,
+          "detail": "CGST (₹2,700) + SGST (₹2,700) = ₹5,400 (18% effective GST)."
+        },
+        "grandTotalCheck": {
+          "label": "Subtotal + GST = Grand Total",
+          "passed": true,
+          "detail": "Subtotal (₹30,000) + Total GST (₹5,400) = ₹35,400 matches Grand Total ₹35,400."
+        },
+        "duplicateCheck": {
+          "label": "Duplicate Invoice Check",
+          "passed": true,
+          "detail": "Invoice number SGE-9914 is unique — no duplicate found in 1 ledger records."
+        },
+        "priceHikeCheck": {
+          "label": ">25% Price Hike Check",
+          "passed": true,
+          "detail": "Price change of +7.14% vs prior ₹28,000 is within the 25% threshold."
+        }
+      },
+      "reasoning": "All deterministic GST and cash-leakage rules passed for Shree Ganesh Electricals (SGE-9914). CGST (₹2,700) + SGST (₹2,700) = ₹5,400 (18% slab) matches Subtotal ₹30,000 + GST = Grand Total ₹35,400. Unit/batch price change of +7.14% vs prior ₹28,000 is within the 25% tolerance. Recommendation: Clear for immediate payout and claim eligible ITC in GSTR-2B.",
+      "disputeEmail": "",
+      "createdAt": "2026-12-01T11:40:00.000Z"
+    },
+    {
+      "id": "SEED-INV-2026-1042",
+      "vendorName": "Mahalaxmi Agro Traders",
+      "gstin": "27AABCM4821K1Z5",
+      "invoiceNumber": "INV-2026-1042",
+      "itemName": "Basmati Rice Premium (50kg x 20 Bags)",
+      "previousPrice": 44000,
+      "currentSubtotal": 45000,
+      "cgst": 1125,
+      "sgst": 1125,
+      "totalGst": 2250,
+      "grandTotal": 47250,
+      "expectedGrandTotal": 47250,
+      "effectiveGstRate": 5,
+      "priceChangePct": 2.27,
+      "status": "APPROVED",
+      "statusHeadline": "Bill is clean, Safe to Pay",
+      "exposureAmount": 0,
+      "itcAtRisk": 0,
+      "rules": {
+        "gstinCheck": {
+          "label": "15-Digit GSTIN Format",
+          "passed": true,
+          "status": "VALID",
+          "detail": "Valid 15-digit GSTIN (27AABCM4821K1Z5) verified for state code 27."
+        },
+        "cgstSgstCheck": {
+          "label": "CGST + SGST = Total GST",
+          "passed": true,
+          "detail": "CGST (₹1,125) + SGST (₹1,125) = ₹2,250 (5% effective GST)."
+        },
+        "grandTotalCheck": {
+          "label": "Subtotal + GST = Grand Total",
+          "passed": true,
+          "detail": "Subtotal (₹45,000) + Total GST (₹2,250) = ₹47,250 matches Grand Total ₹47,250."
+        },
+        "duplicateCheck": {
+          "label": "Duplicate Invoice Check",
+          "passed": true,
+          "detail": "Invoice number INV-2026-1042 is unique — no duplicate found in 0 ledger records."
+        },
+        "priceHikeCheck": {
+          "label": ">25% Price Hike Check",
+          "passed": true,
+          "detail": "Price change of +2.27% vs prior ₹44,000 is within the 25% threshold."
+        }
+      },
+      "reasoning": "All deterministic GST and cash-leakage rules passed for Mahalaxmi Agro Traders (INV-2026-1042). CGST (₹1,125) + SGST (₹1,125) = ₹2,250 (5% slab) matches Subtotal ₹45,000 + GST = Grand Total ₹47,250. Unit/batch price change of +2.27% vs prior ₹44,000 is within the 25% tolerance. Recommendation: Clear for immediate payout and claim eligible ITC in GSTR-2B.",
+      "disputeEmail": "",
+      "createdAt": "2026-12-01T09:15:00.000Z"
+    }
+  ]
+}

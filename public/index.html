@@ -1,0 +1,2671 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LedgerGuard AI — Autonomous SME Invoice, GST &amp; Cash-Leakage Auditor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Noto Sans Telugu', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #050810;
+      background-image:
+        radial-gradient(ellipse 70% 48% at 14% 6%, rgba(16, 185, 129, 0.13) 0%, transparent 58%),
+        radial-gradient(ellipse 62% 45% at 86% 10%, rgba(56, 189, 248, 0.12) 0%, transparent 58%),
+        radial-gradient(ellipse 55% 45% at 50% 96%, rgba(245, 158, 11, 0.06) 0%, transparent 64%);
+      background-attachment: fixed;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Ultra-premium Apple/Razorpay/Zerodha depth glassmorphism */
+    .glass-card {
+      background: linear-gradient(160deg, rgba(17, 25, 44, 0.78), rgba(7, 11, 21, 0.92));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow:
+        0 20px 44px -18px rgba(0, 0, 0, 0.85),
+        0 2px 10px -2px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .hero-stage {
+      background:
+        radial-gradient(circle at 72% 45%, rgba(16, 185, 129, 0.14) 0%, rgba(6, 182, 212, 0.08) 38%, transparent 70%),
+        linear-gradient(155deg, rgba(15, 23, 42, 0.82), rgba(5, 8, 16, 0.95));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow:
+        0 28px 60px -20px rgba(0, 0, 0, 0.92),
+        inset 0 1px 0 rgba(255, 255, 255, 0.10),
+        inset 0 -1px 0 rgba(16, 185, 129, 0.10);
+    }
+
+    .tilt-card {
+      transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
+      will-change: transform;
+    }
+
+    .tilt-card:hover {
+      border-color: rgba(52, 211, 153, 0.34);
+      box-shadow:
+        0 24px 48px -16px rgba(0, 0, 0, 0.88),
+        0 0 30px -10px rgba(16, 185, 129, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    /* Tactile glossy 3D button physics */
+    .btn-3d {
+      position: relative;
+      background: linear-gradient(180deg, #34d399 0%, #10b981 55%, #059669 100%);
+      color: #03150e;
+      box-shadow:
+        0 4px 0 #047857,
+        0 12px 24px -6px rgba(16, 185, 129, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.48);
+      transition: transform 110ms ease, box-shadow 110ms ease, filter 140ms ease;
+      will-change: transform;
+    }
+
+    .btn-3d:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow:
+        0 5px 0 #047857,
+        0 16px 28px -6px rgba(16, 185, 129, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .btn-3d:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 #047857,
+        0 4px 10px -3px rgba(16, 185, 129, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-3d-dark {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      box-shadow:
+        0 3px 0 rgba(2, 6, 23, 0.95),
+        0 10px 20px -8px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.11);
+      transition: transform 110ms ease, box-shadow 110ms ease, border-color 140ms ease;
+      will-change: transform;
+    }
+
+    .btn-3d-dark:hover {
+      border-color: rgba(52, 211, 153, 0.42);
+      transform: translateY(-1px);
+    }
+
+    .btn-3d-dark:active {
+      transform: translateY(2px);
+      box-shadow:
+        0 1px 0 rgba(2, 6, 23, 0.95),
+        0 4px 10px -4px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .preset-3d {
+      box-shadow:
+        0 3px 0 rgba(2, 6, 23, 0.9),
+        0 10px 20px -10px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      transition: transform 120ms ease, box-shadow 120ms ease, background-color 150ms ease, border-color 150ms ease;
+      will-change: transform;
+    }
+
+    .preset-3d:hover {
+      transform: translateY(-2px);
+    }
+
+    .preset-3d:active {
+      transform: translateY(2px);
+      box-shadow:
+        0 1px 0 rgba(2, 6, 23, 0.9),
+        0 4px 10px -6px rgba(0, 0, 0, 0.6);
+    }
+
+    .dropzone-active {
+      border-color: #10b981 !important;
+      background: rgba(16, 185, 129, 0.12) !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+
+    .subtle-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .subtle-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.55);
+    }
+    .subtle-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 9999px;
+    }
+    .subtle-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.45);
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.48); }
+      100% { box-shadow: 0 0 0 16px rgba(16, 185, 129, 0); }
+    }
+    .audit-flash {
+      animation: pulseRing 700ms ease-out;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .svg-float {
+      animation: floatSlow 3.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- Mandatory Rule Banner -->
+  <div class="sticky top-0 z-40 border-b border-emerald-500/25 bg-[#050810]/85 backdrop-blur-xl">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2.5 font-semibold text-emerald-200">
+        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 shrink-0 shadow-[0_0_12px_rgba(16,185,129,0.4)]">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+        </span>
+        <span>Rules check GST Math + 15-digit GSTIN Format 100% accurate. AI is used only for Reasoning, NOT for Math.</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="hidden md:inline-flex items-center gap-2 text-xs text-slate-300 font-mono">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="liveSyncBadge">Offline-First JSON Ledger</span>
+        </span>
+        <!-- Language Toggle: English / తెలుగు -->
+        <div class="rounded-xl bg-slate-900/90 border border-slate-700/70 p-0.5 flex items-center gap-1" role="group" aria-label="Language switch">
+          <button
+            id="langEnBtn"
+            type="button"
+            class="px-3 py-1 rounded-lg text-xs font-bold transition bg-emerald-500/20 text-emerald-200 border border-emerald-400/45"
+          >
+            English
+          </button>
+          <button
+            id="langTeBtn"
+            type="button"
+            class="px-3 py-1 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white border border-transparent"
+          >
+            తెలుగు
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Hero Stage: Bold FinTech Typography + Three.js 3D Vault & Floating Rupee Coin -->
+    <section class="hero-stage rounded-3xl p-5 sm:p-7 lg:p-8 relative overflow-hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- Left Hero Copy & Primary Actions -->
+        <div class="lg:col-span-7 space-y-5 relative z-10">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 p-[1px] shadow-lg shadow-emerald-500/25">
+              <div class="w-full h-full rounded-[11px] bg-[#050810] flex items-center justify-center">
+                <i data-lucide="scan-line" class="w-4 h-4 text-emerald-400"></i>
+              </div>
+            </div>
+            <span class="text-sm font-bold tracking-tight text-white">LedgerGuard AI</span>
+            <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/35">
+              AI BILL AUDITOR • SME EDITION
+            </span>
+          </div>
+
+          <div>
+            <h1 id="heroHeadline" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.1]">
+              Every Bill, Checked in 2 Sec.
+            </h1>
+            <p id="heroSubtitle" class="mt-3 text-sm sm:text-base text-slate-300/90 max-w-2xl leading-relaxed">
+              Autonomous Indian SME GST math, 15-digit GSTIN compliance, duplicate invoice &amp; &gt;25% price-hike shield — built with deterministic rules and plain-language audit reasoning.
+            </p>
+          </div>
+
+          <!-- Highlight Metric + Primary 3D Buttons -->
+          <div class="flex flex-wrap items-center gap-3.5 pt-1">
+            <button
+              id="heroQuickAuditBtn"
+              type="button"
+              class="btn-3d px-5 py-3 rounded-xl font-extrabold text-sm inline-flex items-center gap-2"
+            >
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span id="heroQuickAuditLabel">Run 2-Sec Demo Audit</span>
+            </button>
+
+            <button
+              id="heroUploadBtn"
+              type="button"
+              class="btn-3d-dark px-4 py-3 rounded-xl font-semibold text-sm text-white inline-flex items-center gap-2"
+            >
+              <i data-lucide="upload-cloud" class="w-4 h-4 text-cyan-300"></i>
+              <span id="heroUploadLabel">Upload Bill PDF / Image</span>
+            </button>
+
+            <button
+              id="exportCsvBtnTop"
+              type="button"
+              class="btn-3d-dark px-4 py-3 rounded-xl font-semibold text-sm text-emerald-300 inline-flex items-center gap-2"
+            >
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span id="exportCsvTopLabel">Download Audit Report CSV</span>
+            </button>
+          </div>
+
+          <!-- Money & ITC Saved Highlight Strip -->
+          <div class="inline-flex flex-wrap items-center gap-4 px-4 py-2.5 rounded-2xl bg-slate-950/75 border border-emerald-500/25 shadow-inner">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
+                <i data-lucide="indian-rupee" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div id="labelMoneySaved" class="text-[10px] font-bold uppercase tracking-wider text-emerald-300/90">
+                  Money &amp; ITC Saved (₹)
+                </div>
+                <div id="headerSavedAmount" class="text-lg font-extrabold font-mono tabular-nums text-white">₹2,81,460</div>
+              </div>
+            </div>
+            <div class="h-7 w-px bg-slate-800 hidden sm:block"></div>
+            <div class="text-xs text-slate-400 font-mono">
+              <span id="heroProtectedNote">Cash leakage prevented + GSTR-2B ITC protected</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Hero Stage: Three.js 3D Vault / Shield + Floating Golden Rupee Coin + Floor Reflection -->
+        <div class="lg:col-span-5 relative flex items-center justify-center">
+          <div id="vaultStageContainer" class="relative w-full h-[270px] sm:h-[310px] rounded-2xl overflow-hidden bg-gradient-to-b from-slate-900/35 via-slate-950/50 to-[#050810]/90 border border-slate-800/80 shadow-inner">
+            <canvas id="vaultCanvas" class="w-full h-full block"></canvas>
+
+            <!-- Safe SVG/CSS 3D Fallback if WebGL or Three.js CDN is unavailable -->
+            <div id="vaultFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6">
+              <div class="svg-float relative flex items-center justify-center">
+                <div class="w-40 h-40 rounded-full bg-emerald-500/15 blur-2xl absolute"></div>
+                <svg viewBox="0 0 180 180" class="w-44 h-44 drop-shadow-[0_18px_30px_rgba(16,185,129,0.35)]">
+                  <defs>
+                    <linearGradient id="shieldGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#1e293b" />
+                      <stop offset="100%" stop-color="#090d16" />
+                    </linearGradient>
+                    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#fde68a" />
+                      <stop offset="50%" stop-color="#f59e0b" />
+                      <stop offset="100%" stop-color="#b45309" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M90 14 L152 38 V88 C152 128 125 156 90 168 C55 156 28 128 28 88 V38 Z" fill="url(#shieldGrad)" stroke="#10b981" stroke-width="3" />
+                  <circle cx="90" cy="88" r="25" fill="url(#goldGrad)" stroke="#fef3c7" stroke-width="1.5" />
+                  <text x="90" y="98" text-anchor="middle" font-size="28" font-weight="800" fill="#451a03">₹</text>
+                </svg>
+              </div>
+              <div class="w-40 h-2.5 rounded-full bg-emerald-400/10 blur-md mt-2"></div>
+            </div>
+
+            <!-- Subtle Corner Telemetry Overlay -->
+            <div class="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] font-mono text-slate-400">
+              <span class="px-2.5 py-1 rounded-lg bg-[#050810]/80 border border-slate-800/90 text-emerald-300">
+                5-RULE DETERMINISTIC ENGINE
+              </span>
+              <span class="px-2.5 py-1 rounded-lg bg-[#050810]/80 border border-slate-800/90 text-amber-300">
+                ₹ ZERO-LEAKAGE VAULT
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top 4 KPI Cards (Baseline: Total 342, Approved 280, Flagged 42, Hold 20) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" aria-label="Audit KPIs">
+      <!-- KPI 1: Total Bills -->
+      <div class="glass-card tilt-card rounded-2xl p-5 relative overflow-hidden">
+        <div class="flex items-start justify-between">
+          <div>
+            <p id="kpiLabelTotal" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Bills</p>
+            <p id="kpiTotal" class="mt-2 text-3xl sm:text-4xl font-extrabold font-mono tabular-nums text-white">342</p>
+            <p id="kpiTotalSub" class="mt-1.5 text-xs text-cyan-300/90 flex items-center gap-1.5">
+              <i data-lucide="database" class="w-3.5 h-3.5"></i>
+              <span>8 in active ledger</span>
+            </p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-400/35 flex items-center justify-center text-cyan-300 shadow-[0_0_20px_rgba(6,182,212,0.2)]">
+            <i data-lucide="file-check-2" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="mt-4 h-1.5 w-full rounded-full bg-slate-800/90 overflow-hidden">
+          <div class="h-full w-full bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full"></div>
+        </div>
+      </div>
+
+      <!-- KPI 2: Approved -->
+      <div class="glass-card tilt-card rounded-2xl p-5 relative overflow-hidden">
+        <div class="flex items-start justify-between">
+          <div>
+            <p id="kpiLabelApproved" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Approved</p>
+            <p id="kpiApproved" class="mt-2 text-3xl sm:text-4xl font-extrabold font-mono tabular-nums text-emerald-400">280</p>
+            <p id="kpiSubApproved" class="mt-1.5 text-xs text-emerald-300/85 flex items-center gap-1.5">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+              <span>Safe to pay &amp; ITC ready</span>
+            </p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center text-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.2)]">
+            <i data-lucide="badge-check" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="mt-4 h-1.5 w-full rounded-full bg-slate-800/90 overflow-hidden">
+          <div id="kpiApprovedBar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 82%"></div>
+        </div>
+      </div>
+
+      <!-- KPI 3: Flagged -->
+      <div class="glass-card tilt-card rounded-2xl p-5 relative overflow-hidden">
+        <div class="flex items-start justify-between">
+          <div>
+            <p id="kpiLabelFlagged" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Flagged</p>
+            <p id="kpiFlagged" class="mt-2 text-3xl sm:text-4xl font-extrabold font-mono tabular-nums text-rose-400">42</p>
+            <p id="kpiSubFlagged" class="mt-1.5 text-xs text-rose-300/85 flex items-center gap-1.5">
+              <i data-lucide="alert-octagon" class="w-3.5 h-3.5"></i>
+              <span>Duplicate / math / &gt;25% hike</span>
+            </p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-400/35 flex items-center justify-center text-rose-400 shadow-[0_0_20px_rgba(244,63,94,0.2)]">
+            <i data-lucide="shield-alert" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="mt-4 h-1.5 w-full rounded-full bg-slate-800/90 overflow-hidden">
+          <div id="kpiFlaggedBar" class="h-full bg-rose-400 rounded-full transition-all duration-300" style="width: 12%"></div>
+        </div>
+      </div>
+
+      <!-- KPI 4: Hold -->
+      <div class="glass-card tilt-card rounded-2xl p-5 relative overflow-hidden">
+        <div class="flex items-start justify-between">
+          <div>
+            <p id="kpiLabelHold" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Hold</p>
+            <p id="kpiHold" class="mt-2 text-3xl sm:text-4xl font-extrabold font-mono tabular-nums text-amber-400">20</p>
+            <p id="kpiSubHold" class="mt-1.5 text-xs text-amber-300/85 flex items-center gap-1.5">
+              <i data-lucide="pause-circle" class="w-3.5 h-3.5"></i>
+              <span>Missing / invalid GSTIN</span>
+            </p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-center text-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.2)]">
+            <i data-lucide="clock-alert" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="mt-4 h-1.5 w-full rounded-full bg-slate-800/90 overflow-hidden">
+          <div id="kpiHoldBar" class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: 6%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Audit Decision Card & 2-Second Flow Progress -->
+    <section id="auditResultCard" class="glass-card rounded-2xl p-5 sm:p-6 transition-all duration-200">
+      <!-- 2-Second Scanning Progress Bar (shown actively during audit flow) -->
+      <div id="auditProgressBanner" class="hidden mb-4 rounded-xl bg-cyan-950/45 border border-cyan-400/35 p-3.5">
+        <div class="flex items-center justify-between gap-2 text-xs font-semibold text-cyan-200 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
+            <span id="auditProgressText">Running 2-Sec Hybrid Audit: Verifying 15-digit GSTIN &amp; GST Math...</span>
+          </div>
+          <span id="auditProgressPct" class="font-mono text-emerald-300">25%</span>
+        </div>
+        <div class="h-1.5 w-full rounded-full bg-slate-900 overflow-hidden">
+          <div id="auditProgressFill" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-full transition-all duration-300" style="width: 25%"></div>
+        </div>
+      </div>
+
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-slate-800/85">
+        <div class="flex flex-wrap items-center gap-3">
+          <span id="resultBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold tracking-wide uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-400/40">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            AUTO-APPROVED
+          </span>
+          <div>
+            <h2 id="resultHeadline" class="text-base sm:text-lg font-bold text-white">
+              Bill is clean, Safe to Pay
+            </h2>
+            <p id="resultMeta" class="text-xs text-slate-400 font-mono mt-0.5">
+              Loading audited ledger record...
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="px-3.5 py-2 rounded-xl bg-slate-900/85 border border-slate-700/70 text-right">
+            <div id="resultMetricLabel" class="text-[10px] uppercase tracking-wider text-slate-400">Grand Total</div>
+            <div id="resultMetricValue" class="text-base font-bold font-mono tabular-nums text-white">₹0</div>
+          </div>
+          <div id="resultExposureBox" class="px-3.5 py-2 rounded-xl bg-slate-900/85 border border-slate-700/70 text-right">
+            <div id="resultExposureLabel" class="text-[10px] uppercase tracking-wider text-slate-400">Est. Savings / Exposure</div>
+            <div id="resultExposureValue" class="text-base font-bold font-mono tabular-nums text-emerald-300">₹0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Deterministic Rule Checks -->
+      <div id="resultRulesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3 my-4"></div>
+
+      <!-- Plain-English / Localized Reasoning + Dispute Email -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div id="reasoningCol" class="lg:col-span-12 rounded-xl bg-slate-950/75 border border-slate-800/90 p-4">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-300">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span id="reasoningTitle">AI Audit Reasoning (Rule-Grounded)</span>
+            </div>
+            <span id="mathGuaranteeTag" class="text-[11px] text-emerald-300/85 font-mono">100% Deterministic Math</span>
+          </div>
+          <p id="resultReasoning" class="text-sm leading-relaxed text-slate-200"></p>
+          <p id="resultReasoningTe" class="hidden mt-2 pt-2 border-t border-slate-800/80 text-sm leading-relaxed text-cyan-200"></p>
+        </div>
+
+        <!-- Ready-to-Send Dispute Email -->
+        <div id="disputeEmailBox" class="hidden lg:col-span-5 rounded-xl bg-slate-950/85 border border-rose-500/35 p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-300" id="disputeEmailTitle">
+                <i data-lucide="mail-warning" class="w-3.5 h-3.5"></i>
+                <span id="disputeEmailLabel">Supplier Dispute / Clarification Email</span>
+              </div>
+              <button
+                id="copyEmailBtn"
+                type="button"
+                class="btn-3d-dark inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white"
+              >
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span id="copyEmailBtnText">Copy Supplier Dispute Email</span>
+              </button>
+            </div>
+            <pre id="disputeEmailText" class="text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed max-h-44 overflow-y-auto subtle-scroll bg-slate-900/80 p-3 rounded-lg border border-slate-800"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 12-Column Middle Section -->
+    <main class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <!-- Left / Main: Charts + Searchable & Filterable Ledger Table (7 cols) -->
+      <div class="xl:col-span-7 space-y-6">
+        <!-- Chart.js Analytics Card -->
+        <section class="glass-card rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 id="chartSectionTitle" class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-400"></i>
+                <span>Audit Status Breakdown &amp; Saved vs Flagged Amount</span>
+              </h2>
+              <p id="chartSectionSub" class="text-xs text-slate-400">
+                Live telemetry computed from <code class="font-mono text-slate-300">bills.json</code>
+              </p>
+            </div>
+            <div class="inline-flex rounded-lg bg-slate-900/90 p-1 border border-slate-800 text-xs">
+              <button type="button" id="chartScopeAll" class="px-2.5 py-1 rounded-md font-semibold bg-emerald-500/20 text-emerald-300 transition">All-Time</button>
+              <button type="button" id="chartScopeLedger" class="px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-white transition">Recent Ledger</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <div class="md:col-span-5 h-56 relative flex items-center justify-center">
+              <canvas id="statusDoughnutChart"></canvas>
+            </div>
+            <div class="md:col-span-7 h-56 relative">
+              <canvas id="amountBarChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Searchable & Filterable Past Ledger Table -->
+        <section class="glass-card rounded-2xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+            <div>
+              <h2 id="ledgerSectionTitle" class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="receipt" class="w-4 h-4 text-cyan-400"></i>
+                <span>Recent Bills (8 of 342)</span>
+              </h2>
+              <p id="ledgerSectionSub" class="text-xs text-slate-400">
+                Click any bill row to inspect rule breakdown &amp; dispute email
+              </p>
+            </div>
+            <button
+              id="exportCsvBtnTable"
+              type="button"
+              class="btn-3d-dark inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-300"
+            >
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+              <span id="exportCsvTableLabel">Download Audit Report CSV</span>
+            </button>
+          </div>
+
+          <!-- Search + Filter Bar -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input
+                id="searchInput"
+                type="text"
+                placeholder="Search by vendor, invoice #, item, or GSTIN..."
+                class="w-full pl-9 pr-9 py-2 rounded-xl bg-slate-900/90 border border-slate-700/75 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400/60 focus:ring-1 focus:ring-emerald-400/30"
+              />
+              <button
+                id="clearSearchBtn"
+                type="button"
+                title="Clear search"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+              >
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter bills by status">
+              <button type="button" data-filter="ALL" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 transition">
+                <span class="filter-text" data-key="all">All</span> (<span id="countAll">0</span>)
+              </button>
+              <button type="button" data-filter="APPROVED" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/80 text-slate-400 border border-slate-700/60 hover:text-white transition">
+                <span class="filter-text" data-key="approved">Approved</span> (<span id="countApproved">0</span>)
+              </button>
+              <button type="button" data-filter="FLAGGED" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/80 text-slate-400 border border-slate-700/60 hover:text-white transition">
+                <span class="filter-text" data-key="flagged">Flagged</span> (<span id="countFlagged">0</span>)
+              </button>
+              <button type="button" data-filter="HOLD" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/80 text-slate-400 border border-slate-700/60 hover:text-white transition">
+                <span class="filter-text" data-key="hold">Hold</span> (<span id="countHold">0</span>)
+              </button>
+            </div>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto subtle-scroll rounded-xl border border-slate-800/90">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-900/95 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                  <th id="thVendor" class="py-3 px-3.5">Vendor / GSTIN</th>
+                  <th id="thInvoice" class="py-3 px-3">Invoice / Item</th>
+                  <th id="thSubtotal" class="py-3 px-3 text-right">Subtotal / GST</th>
+                  <th id="thTotal" class="py-3 px-3 text-right">Grand Total</th>
+                  <th id="thStatus" class="py-3 px-3 text-center">Status</th>
+                  <th id="thActions" class="py-3 px-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="billsTableBody" class="divide-y divide-slate-800/75 bg-slate-950/45"></tbody>
+            </table>
+          </div>
+          <div id="emptyTableState" class="hidden py-10 text-center text-sm text-slate-400">
+            No bills match your current search or filter.
+          </div>
+        </section>
+      </div>
+
+      <!-- Right / Action Panel: OCR Dropzone + 4 Demo Buttons + Manual Form (5 cols) -->
+      <aside class="xl:col-span-5 space-y-5">
+        <!-- Drag & Drop OCR Zone + 4 One-Click Demo Buttons -->
+        <section class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 id="intakeSectionTitle" class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="file-scan" class="w-4 h-4 text-cyan-400"></i>
+              <span>Invoice OCR Drop &amp; 1-Click Demos</span>
+            </h2>
+            <span class="text-[11px] font-mono text-slate-400">PDF / PNG / JPG</span>
+          </div>
+
+          <div
+            id="ocrDropZone"
+            tabindex="0"
+            role="button"
+            aria-label="Drop Invoice PDF or Image to extract fields and run audit"
+            class="border-2 border-dashed border-slate-700 hover:border-emerald-400/65 rounded-xl p-4 text-center cursor-pointer bg-slate-950/55 transition-all duration-150"
+          >
+            <input id="ocrFileInput" type="file" accept=".pdf,image/*" class="hidden" />
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="w-10 h-10 rounded-full bg-cyan-500/15 border border-cyan-400/35 flex items-center justify-center text-cyan-300">
+                <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+              </div>
+              <p id="ocrDropTitle" class="text-sm font-semibold text-slate-200">
+                Drag &amp; drop Invoice PDF or Image here
+              </p>
+              <p id="ocrDropSub" class="text-xs text-slate-400">
+                or browse file — extracts fields &amp; auto-runs 2-sec audit
+              </p>
+            </div>
+          </div>
+
+          <div id="ocrNotice" class="hidden mt-3 px-3 py-2 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-xs text-emerald-200 flex items-center gap-2">
+            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+            <span id="ocrNoticeText"></span>
+          </div>
+
+          <!-- 4 One-Click Demo Presets -->
+          <div class="mt-5">
+            <div class="flex items-center justify-between mb-2">
+              <span id="presetsHeading" class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                4 One-Click Demo Scenarios
+              </span>
+              <span id="presetsSub" class="text-[11px] text-emerald-300/80 font-mono">Instant 2-Sec Run</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                data-preset="clean"
+                class="preset-btn preset-3d text-left p-3 rounded-xl bg-emerald-500/12 hover:bg-emerald-500/20 border border-emerald-500/40"
+              >
+                <div class="flex items-center justify-between">
+                  <span id="presetCleanTitle" class="text-xs font-bold text-emerald-300">Clean Bill</span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]"></span>
+                </div>
+                <p id="presetCleanSub" class="text-[11px] text-slate-400 mt-0.5">Valid GSTIN &amp; exact GST math</p>
+              </button>
+
+              <button
+                type="button"
+                data-preset="duplicate"
+                class="preset-btn preset-3d text-left p-3 rounded-xl bg-rose-500/12 hover:bg-rose-500/20 border border-rose-500/40"
+              >
+                <div class="flex items-center justify-between">
+                  <span id="presetDupTitle" class="text-xs font-bold text-rose-300">Duplicate Bill</span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-400 shadow-[0_0_8px_#f43f5e]"></span>
+                </div>
+                <p id="presetDupSub" class="text-[11px] text-slate-400 mt-0.5">Matches existing invoice #</p>
+              </button>
+
+              <button
+                type="button"
+                data-preset="wrongGstHike"
+                class="preset-btn preset-3d text-left p-3 rounded-xl bg-rose-500/12 hover:bg-rose-500/20 border border-rose-500/40"
+              >
+                <div class="flex items-center justify-between">
+                  <span id="presetWrongTitle" class="text-xs font-bold text-rose-300">Wrong GST</span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-400 shadow-[0_0_8px_#f43f5e]"></span>
+                </div>
+                <p id="presetWrongSub" class="text-[11px] text-slate-400 mt-0.5">Wrong tax math + &gt;25% hike</p>
+              </button>
+
+              <button
+                type="button"
+                data-preset="missingGstin"
+                class="preset-btn preset-3d text-left p-3 rounded-xl bg-amber-500/12 hover:bg-amber-500/20 border border-amber-500/40"
+              >
+                <div class="flex items-center justify-between">
+                  <span id="presetMissingTitle" class="text-xs font-bold text-amber-300">Missing GSTIN</span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]"></span>
+                </div>
+                <p id="presetMissingSub" class="text-[11px] text-slate-400 mt-0.5">Blank GSTIN -&gt; Hold review</p>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Manual Input Form -->
+        <section class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 id="formSectionTitle" class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="calculator" class="w-4 h-4 text-emerald-400"></i>
+              <span>Manual Invoice Audit Entry</span>
+            </h2>
+            <div class="flex items-center gap-2">
+              <button
+                id="autoCalcGstBtn"
+                type="button"
+                class="btn-3d-dark text-[11px] font-semibold px-2.5 py-1 rounded-lg text-cyan-300"
+              >
+                Auto 18% GST
+              </button>
+              <button
+                id="resetFormBtn"
+                type="button"
+                class="btn-3d-dark text-[11px] font-semibold px-2.5 py-1 rounded-lg text-slate-300"
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <form id="auditForm" class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label id="lblVendor" for="vendorName" class="block text-xs font-semibold text-slate-300 mb-1">Vendor Name *</label>
+                <input
+                  id="vendorName"
+                  name="vendorName"
+                  type="text"
+                  required
+                  placeholder="e.g. Bharat Steel & Pipes"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+                />
+              </div>
+              <div>
+                <label id="lblGstin" for="gstin" class="block text-xs font-semibold text-slate-300 mb-1">GSTIN (15-digit)</label>
+                <input
+                  id="gstin"
+                  name="gstin"
+                  type="text"
+                  maxlength="15"
+                  placeholder="e.g. 27AABCU9603R1ZM"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm font-mono uppercase text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label id="lblInvoice" for="invoiceNumber" class="block text-xs font-semibold text-slate-300 mb-1">Invoice Number *</label>
+                <input
+                  id="invoiceNumber"
+                  name="invoiceNumber"
+                  type="text"
+                  required
+                  placeholder="e.g. INV-2026-8801"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm font-mono uppercase text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+                />
+              </div>
+              <div>
+                <label id="lblItem" for="itemName" class="block text-xs font-semibold text-slate-300 mb-1">Item Name *</label>
+                <input
+                  id="itemName"
+                  name="itemName"
+                  type="text"
+                  required
+                  placeholder="e.g. TMT Bars 12mm (2 MT)"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label id="lblPrevPrice" for="previousPrice" class="block text-xs font-semibold text-slate-300 mb-1">Previous Price (₹)</label>
+                <input
+                  id="previousPrice"
+                  name="previousPrice"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="27000"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+                />
+              </div>
+              <div>
+                <label id="lblSubtotal" for="currentSubtotal" class="block text-xs font-semibold text-slate-300 mb-1">Current Subtotal (₹) *</label>
+                <input
+                  id="currentSubtotal"
+                  name="currentSubtotal"
+                  type="number"
+                  step="0.01"
+                  min="1"
+                  required
+                  placeholder="28000"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div>
+                <label id="lblCgst" for="cgst" class="block text-xs font-semibold text-slate-300 mb-1">CGST (₹) *</label>
+                <input
+                  id="cgst"
+                  name="cgst"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  required
+                  placeholder="700"
+                  class="w-full px-2.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+                />
+              </div>
+              <div>
+                <label id="lblSgst" for="sgst" class="block text-xs font-semibold text-slate-300 mb-1">SGST (₹) *</label>
+                <input
+                  id="sgst"
+                  name="sgst"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  required
+                  placeholder="700"
+                  class="w-full px-2.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+                />
+              </div>
+              <div>
+                <label id="lblTotalGst" for="totalGst" class="block text-xs font-semibold text-slate-300 mb-1">Total GST (₹)</label>
+                <input
+                  id="totalGst"
+                  name="totalGst"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="1400"
+                  class="w-full px-2.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+                />
+              </div>
+              <div>
+                <label id="lblGrandTotal" for="grandTotal" class="block text-xs font-semibold text-slate-300 mb-1">Grand Total (₹) *</label>
+                <input
+                  id="grandTotal"
+                  name="grandTotal"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  required
+                  placeholder="29400"
+                  class="w-full px-2.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+                />
+              </div>
+            </div>
+
+            <div id="formError" class="hidden px-3 py-2 rounded-lg bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200"></div>
+
+            <button
+              id="submitAuditBtn"
+              type="submit"
+              class="btn-3d w-full py-3 px-4 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2"
+            >
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              <span id="submitAuditLabel">Audit Invoice</span>
+            </button>
+          </form>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl glass-card border border-emerald-400/40 text-sm text-white shadow-2xl"
+    role="status"
+    aria-live="polite"
+  >
+    <i data-lucide="info" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const I18N = {
+        en: {
+          heroHeadline: 'Every Bill, Checked in 2 Sec.',
+          heroSubtitle: 'Autonomous Indian SME GST math, 15-digit GSTIN compliance, duplicate invoice & >25% price-hike shield — built with deterministic rules and plain-language audit reasoning.',
+          heroQuickAuditLabel: 'Run 2-Sec Demo Audit',
+          heroUploadLabel: 'Upload Bill PDF / Image',
+          heroProtectedNote: 'Cash leakage prevented + GSTR-2B ITC protected',
+          liveSyncBadge: 'Offline-First JSON Ledger',
+          labelMoneySaved: 'Money & ITC Saved (₹)',
+          exportCsvBtn: 'Download Audit Report CSV',
+          kpiLabelTotal: 'Total Bills',
+          kpiLabelApproved: 'Approved',
+          kpiLabelFlagged: 'Flagged',
+          kpiLabelHold: 'Hold',
+          kpiSubApproved: 'Safe to pay & ITC ready',
+          kpiSubFlagged: 'Duplicate / math / >25% hike',
+          kpiSubHold: 'Missing / invalid GSTIN',
+          reasoningTitle: 'AI Audit Reasoning (Rule-Grounded)',
+          mathGuaranteeTag: '100% Deterministic Math',
+          disputeEmailLabel: 'Supplier Dispute / Clarification Email',
+          copyEmailBtn: 'Copy Supplier Dispute Email',
+          copiedBtn: 'Copied!',
+          chartSectionTitle: 'Audit Status Breakdown & Saved vs Flagged Amount',
+          chartSectionSub: 'Live telemetry computed from bills.json',
+          chartScopeAll: 'All-Time',
+          chartScopeLedger: 'Recent Ledger',
+          ledgerSectionTitle: 'Recent Bills',
+          ledgerSectionSub: 'Click any bill row to inspect rule breakdown & dispute email',
+          searchPlaceholder: 'Search by vendor, invoice #, item, or GSTIN...',
+          filterAll: 'All',
+          filterApproved: 'Approved',
+          filterFlagged: 'Flagged',
+          filterHold: 'Hold',
+          thVendor: 'Vendor / GSTIN',
+          thInvoice: 'Invoice / Item',
+          thSubtotal: 'Subtotal / GST',
+          thTotal: 'Grand Total',
+          thStatus: 'Status',
+          thActions: 'Actions',
+          emptyTable: 'No bills match your current search or filter.',
+          intakeSectionTitle: 'Invoice OCR Drop & 1-Click Demos',
+          ocrDropTitle: 'Drag & drop Invoice PDF or Image here',
+          ocrDropSub: 'or browse file — extracts fields & auto-runs 2-sec audit',
+          presetsHeading: '4 One-Click Demo Scenarios',
+          presetsSub: 'Instant 2-Sec Run',
+          presetCleanTitle: 'Clean Bill',
+          presetCleanSub: 'Valid GSTIN & exact GST math',
+          presetDupTitle: 'Duplicate Bill',
+          presetDupSub: 'Matches existing invoice #',
+          presetWrongTitle: 'Wrong GST',
+          presetWrongSub: 'Wrong tax math + >25% hike',
+          presetMissingTitle: 'Missing GSTIN',
+          presetMissingSub: 'Blank GSTIN -> Hold review',
+          formSectionTitle: 'Manual Invoice Audit Entry',
+          autoCalcBtn: 'Auto 18% GST',
+          resetFormBtn: 'Clear',
+          lblVendor: 'Vendor Name *',
+          lblGstin: 'GSTIN (15-digit)',
+          lblInvoice: 'Invoice Number *',
+          lblItem: 'Item Name *',
+          lblPrevPrice: 'Previous Price (₹)',
+          lblSubtotal: 'Current Subtotal (₹) *',
+          lblCgst: 'CGST (₹) *',
+          lblSgst: 'SGST (₹) *',
+          lblTotalGst: 'Total GST (₹)',
+          lblGrandTotal: 'Grand Total (₹) *',
+          submitAuditLabel: 'Audit Invoice',
+          statusBadges: {
+            APPROVED: 'AUTO-APPROVED',
+            FLAGGED: 'FLAGGED',
+            HOLD: 'HOLD FOR HUMAN REVIEW'
+          },
+          statusHeadlines: {
+            APPROVED: 'Bill is clean, Safe to Pay',
+            FLAGGED: 'Duplicate / Wrong GST Math / Price Hike - Do Not Pay',
+            HOLD: 'GSTIN Missing / Doubt - Need Human Check'
+          },
+          ruleLabels: {
+            gstinCheck: '15-Digit GSTIN Format',
+            cgstSgstCheck: 'CGST + SGST = Total GST',
+            grandTotalCheck: 'Subtotal + GST = Grand Total',
+            duplicateCheck: 'Duplicate Invoice Check',
+            priceHikeCheck: '>25% Price Hike Check'
+          },
+          progressSteps: [
+            'Checking 15-digit Indian GSTIN structure...',
+            'Verifying CGST + SGST & Grand Total math...',
+            'Scanning past ledger for duplicates & >25% price hike...',
+            'Generating plain-English audit reasoning...'
+          ]
+        },
+        te: {
+          heroHeadline: 'ప్రతి బిల్లు, 2 సెకన్లలో తనిఖీ.',
+          heroSubtitle: 'భారతీయ SMEల కోసం ఆటోమేటిక్ GST గణితం, 15-అంకెల GSTIN, నకిలీ బిల్లు & >25% ధర పెంపు రక్షణ — ఖచ్చితమైన నియమాలు మరియు స్పష్టమైన వివరణతో.',
+          heroQuickAuditLabel: '2-సెకన్ల డెమో ఆడిట్ నడపండి',
+          heroUploadLabel: 'బిల్లు PDF / చిత్రం అప్‌లోడ్',
+          heroProtectedNote: 'నగదు లీకేజీ నివారణ + GSTR-2B ITC రక్షణ',
+          liveSyncBadge: 'ఆఫ్‌లైన్-ఫస్ట్ JSON లెడ్జర్',
+          labelMoneySaved: 'ఆదా అయిన డబ్బు & ITC (₹)',
+          exportCsvBtn: 'ఆడిట్ రిపోర్ట్ CSV డౌన్‌లోడ్',
+          kpiLabelTotal: 'మొత్తం బిల్లులు',
+          kpiLabelApproved: 'ఆమోదించబడినవి',
+          kpiLabelFlagged: 'ఫ్లాగ్ చేయబడినవి',
+          kpiLabelHold: 'హోల్డ్ లో ఉన్నవి',
+          kpiSubApproved: 'చెల్లింపుకు సురక్షితం & ITC అర్హం',
+          kpiSubFlagged: 'నకిలీ / తప్పు GST / >25% ధర పెంపు',
+          kpiSubHold: 'GSTIN లేదు లేదా తప్పుగా ఉంది',
+          reasoningTitle: 'AI ఆడిట్ వివరణ (నియమ ఆధారిత)',
+          mathGuaranteeTag: '100% ఖచ్చితమైన గణిత నియమాలు',
+          disputeEmailLabel: 'సప్లయర్ డిస్ప్యూట్ / వివరణ ఇమెయిల్',
+          copyEmailBtn: 'సప్లయర్ డిస్ప్యూట్ ఇమెయిల్ కాపీ చేయండి',
+          copiedBtn: 'కాపీ అయింది!',
+          chartSectionTitle: 'ఆడిట్ స్థితి & ఆదా vs ఫ్లాగ్ మొత్తం విశ్లేషణ',
+          chartSectionSub: 'bills.json నుండి లైవ్ గణాంకాలు',
+          chartScopeAll: 'మొత్తం',
+          chartScopeLedger: 'ఇటీవలి లెడ్జర్',
+          ledgerSectionTitle: 'ఇటీవలి బిల్లులు',
+          ledgerSectionSub: 'నియమాల వివరాలు & డిస్ప్యూట్ ఇమెయిల్ చూడటానికి బిల్లు పై క్లిక్ చేయండి',
+          searchPlaceholder: 'విక్రేత, ఇన్‌వాయిస్ #, వస్తువు లేదా GSTIN ద్వారా వెతకండి...',
+          filterAll: 'అన్నీ',
+          filterApproved: 'ఆమోదం',
+          filterFlagged: 'ఫ్లాగ్',
+          filterHold: 'హోల్డ్',
+          thVendor: 'విక్రేత / GSTIN',
+          thInvoice: 'ఇన్‌వాయిస్ / వస్తువు',
+          thSubtotal: 'సబ్‌టోటల్ / GST',
+          thTotal: 'మొత్తం',
+          thStatus: 'స్థితి',
+          thActions: 'చర్యలు',
+          emptyTable: 'ప్రస్తుత శోధన లేదా ఫిల్టర్‌కు సరిపోయే బిల్లులు లేవు.',
+          intakeSectionTitle: 'ఇన్‌వాయిస్ OCR డ్రాప్ & 1-క్లిక్ డెమోలు',
+          ocrDropTitle: 'ఇన్‌వాయిస్ PDF లేదా చిత్రాన్ని ఇక్కడ డ్రాగ్ & డ్రాప్ చేయండి',
+          ocrDropSub: 'లేదా ఫైల్ ఎంచుకోండి — వివరాలను నింపి 2 సెకన్లలో ఆడిట్ చేస్తుంది',
+          presetsHeading: '4 వన్-క్లిక్ డెమో బిల్లులు',
+          presetsSub: 'తక్షణ 2-సెకన్ల తనిఖీ',
+          presetCleanTitle: 'క్లీన్ బిల్లు',
+          presetCleanSub: 'సరైన GSTIN & ఖచ్చితమైన GST గణితం',
+          presetDupTitle: 'నకిలీ బిల్లు',
+          presetDupSub: 'ఇప్పటికే ఉన్న ఇన్‌వాయిస్ నంబర్',
+          presetWrongTitle: 'తప్పు GST',
+          presetWrongSub: 'తప్పు పన్ను గణితం + >25% పెంపు',
+          presetMissingTitle: 'GSTIN లేని బిల్లు',
+          presetMissingSub: 'GSTIN ఖాళీ -> మానవ తనిఖీ హోల్డ్',
+          formSectionTitle: 'మాన్యువల్ ఇన్‌వాయిస్ ఆడిట్ ఎంట్రీ',
+          autoCalcBtn: 'ఆటో 18% GST',
+          resetFormBtn: 'క్లియర్',
+          lblVendor: 'విక్రేత పేరు *',
+          lblGstin: 'GSTIN (15-అంకెలు)',
+          lblInvoice: 'ఇన్‌వాయిస్ నంబర్ *',
+          lblItem: 'వస్తువు పేరు *',
+          lblPrevPrice: 'గత ధర (₹)',
+          lblSubtotal: 'ప్రస్తుత సబ్‌టోటల్ (₹) *',
+          lblCgst: 'CGST (₹) *',
+          lblSgst: 'SGST (₹) *',
+          lblTotalGst: 'మొత్తం GST (₹)',
+          lblGrandTotal: 'గ్రాండ్ టోటల్ (₹) *',
+          submitAuditLabel: 'ఇన్‌వాయిస్ ఆడిట్ చేయండి',
+          statusBadges: {
+            APPROVED: 'ఆటో-ఆమోదం (APPROVED)',
+            FLAGGED: 'ఫ్లాగ్ చేయబడింది (FLAGGED)',
+            HOLD: 'హోల్డ్ / తనిఖీ (HOLD)'
+          },
+          statusHeadlines: {
+            APPROVED: 'బిల్లు సరిగ్గా ఉంది — చెల్లించవచ్చు (Safe to Pay)',
+            FLAGGED: 'నకిలీ / తప్పు GST / ధర పెంపు — చెల్లించవద్దు (Do Not Pay)',
+            HOLD: 'GSTIN లేదు / సందేహం — మానవ తనిఖీ అవసరం (Human Check)'
+          },
+          ruleLabels: {
+            gstinCheck: '15-అంకెల GSTIN ఫార్మాట్',
+            cgstSgstCheck: 'CGST + SGST = మొత్తం GST',
+            grandTotalCheck: 'సబ్‌టోటల్ + GST = గ్రాండ్ టోటల్',
+            duplicateCheck: 'నకిలీ ఇన్‌వాయిస్ తనిఖీ',
+            priceHikeCheck: '>25% ధర పెంపు తనిఖీ'
+          },
+          progressSteps: [
+            '15-అంకెల భారతీయ GSTIN ఫార్మాట్ తనిఖీ...',
+            'CGST + SGST & గ్రాండ్ టోటల్ గణిత తనిఖీ...',
+            'నకిలీ బిల్లులు & >25% ధర పెంపు పరిశీలన...',
+            'స్పష్టమైన ఆడిట్ వివరణ రూపొందించబడుతోంది...'
+          ]
+        }
+      };
+
+      const INITIAL_FALLBACK_BILLS = [
+        {
+          id: 'SEED-DSD-119',
+          vendorName: 'Deccan Spices & Dryfruits',
+          gstin: '36AABCD5510L1Z7',
+          invoiceNumber: 'DSD-119',
+          itemName: 'W320 Cashew Bulk Tins (10kg x 4)',
+          previousPrice: 27000,
+          currentSubtotal: 28000,
+          cgst: 700,
+          sgst: 700,
+          totalGst: 1400,
+          grandTotal: 29400,
+          priceChangePct: 3.7,
+          status: 'APPROVED',
+          statusHeadline: 'Bill is clean, Safe to Pay',
+          exposureAmount: 0,
+          itcAtRisk: 0,
+          rules: {
+            gstinCheck: { label: '15-Digit GSTIN Format', passed: true, detail: 'Valid 15-digit GSTIN (36AABCD5510L1Z7) verified for state code 36.' },
+            cgstSgstCheck: { label: 'CGST + SGST = Total GST', passed: true, detail: 'CGST (₹700) + SGST (₹700) = ₹1,400 (5% effective GST).' },
+            grandTotalCheck: { label: 'Subtotal + GST = Grand Total', passed: true, detail: 'Subtotal (₹28,000) + Total GST (₹1,400) = ₹29,400 matches Grand Total.' },
+            duplicateCheck: { label: 'Duplicate Invoice Check', passed: true, detail: 'Invoice number DSD-119 is unique in the ledger.' },
+            priceHikeCheck: { label: '>25% Price Hike Check', passed: true, detail: 'Price change of +3.7% vs previous price ₹27,000 is within the 25% threshold.' }
+          },
+          reasoning: 'All deterministic GST and cash-leakage rules passed for Deccan Spices & Dryfruits (DSD-119). Clear for payout and claim eligible ITC in GSTR-2B.',
+          disputeEmail: '',
+          createdAt: '2026-12-03T09:50:00.000Z'
+        },
+        {
+          id: 'SEED-OSL-883',
+          vendorName: 'Om Sai Logistics & Supply',
+          gstin: '07AAACO1982H1Z1',
+          invoiceNumber: 'OSL-883',
+          itemName: 'Thermal Barcode Labels & Ribbon Pack',
+          previousPrice: 8000,
+          currentSubtotal: 11200,
+          cgst: 1008,
+          sgst: 1008,
+          totalGst: 2016,
+          grandTotal: 13216,
+          priceChangePct: 40,
+          status: 'FLAGGED',
+          statusHeadline: 'Duplicate / Wrong GST Math / Price Hike - Do Not Pay',
+          exposureAmount: 3200,
+          itcAtRisk: 0,
+          rules: {
+            gstinCheck: { label: '15-Digit GSTIN Format', passed: true, detail: 'Valid 15-digit GSTIN (07AAACO1982H1Z1).' },
+            cgstSgstCheck: { label: 'CGST + SGST = Total GST', passed: true, detail: 'CGST (₹1,008) + SGST (₹1,008) = ₹2,016.' },
+            grandTotalCheck: { label: 'Subtotal + GST = Grand Total', passed: true, detail: 'Subtotal + GST matches ₹13,216.' },
+            duplicateCheck: { label: 'Duplicate Invoice Check', passed: true, detail: 'Invoice OSL-883 is unique.' },
+            priceHikeCheck: { label: '>25% Price Hike Check', passed: false, detail: 'Subtotal ₹11,200 is +40% higher than previous price ₹8,000 (exceeds 25% cap).' }
+          },
+          reasoning: 'PRICE HIKE ALERT: Subtotal ₹11,200 is +40% higher than previous price ₹8,000. Do NOT release payment until supplier clarifies rate hike.',
+          disputeEmail: 'Subject: URGENT DISPUTE — Payment On Hold | Invoice OSL-883\n\nDear Om Sai Logistics & Supply Accounts Team,\n\nSubtotal ₹11,200 reflects a +40% increase over our prior ₹8,000 rate. Please issue a revised invoice.',
+          createdAt: '2026-12-03T08:30:00.000Z'
+        },
+        {
+          id: 'SEED-BWK-412',
+          vendorName: 'Balaji Wholesale Kirana',
+          gstin: '',
+          invoiceNumber: 'BWK-412',
+          itemName: 'Refined Sunflower Oil 15L Tins (18 Tins)',
+          previousPrice: 31500,
+          currentSubtotal: 32400,
+          cgst: 810,
+          sgst: 810,
+          totalGst: 1620,
+          grandTotal: 34020,
+          priceChangePct: 2.86,
+          status: 'HOLD',
+          statusHeadline: 'GSTIN Missing / Doubt - Need Human Check',
+          exposureAmount: 0,
+          itcAtRisk: 1620,
+          rules: {
+            gstinCheck: { label: '15-Digit GSTIN Format', passed: false, detail: 'GSTIN is blank/missing. ITC (₹1,620) cannot be claimed in GSTR-2B.' },
+            cgstSgstCheck: { label: 'CGST + SGST = Total GST', passed: true, detail: 'CGST (₹810) + SGST (₹810) = ₹1,620.' },
+            grandTotalCheck: { label: 'Subtotal + GST = Grand Total', passed: true, detail: 'Matches Grand Total ₹34,020.' },
+            duplicateCheck: { label: 'Duplicate Invoice Check', passed: true, detail: 'Invoice BWK-412 is unique.' },
+            priceHikeCheck: { label: '>25% Price Hike Check', passed: true, detail: '+2.86% within 25% cap.' }
+          },
+          reasoning: 'HOLD FOR HUMAN CHECK: Invoice BWK-412 passed arithmetic (₹34,020), however GSTIN is blank/missing. Potential ITC at risk: ₹1,620.',
+          disputeEmail: 'Subject: CLARIFICATION NEEDED — GSTIN Verification | Invoice BWK-412\n\nDear Balaji Wholesale Kirana,\n\nPlease share your valid 15-digit GSTIN to protect our ₹1,620 Input Tax Credit.',
+          createdAt: '2026-12-02T10:05:00.000Z'
+        }
+      ];
+
+      const state = {
+        lang: 'en',
+        bills: INITIAL_FALLBACK_BILLS.slice(),
+        kpis: {
+          totalBillsAudited: 342,
+          autoApproved: 280,
+          flaggedIssues: 42,
+          holdForReview: 20,
+          totalLeakageSaved: 279840,
+          moneyAndItcSaved: 281460,
+          ledgerSavedAmount: 11390,
+          ledgerApprovedVolume: 171750,
+          ledgerHoldItcRisk: 1620
+        },
+        activeFilter: 'ALL',
+        searchQuery: '',
+        chartScope: 'all',
+        selectedBill: INITIAL_FALLBACK_BILLS[0],
+        doughnutChart: null,
+        barChart: null,
+        totalGstManuallyEdited: false,
+        isAuditing: false
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function t(key) {
+        return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+      }
+
+      function formatINR(num) {
+        const val = Math.round((Number(num || 0) + Number.EPSILON) * 100) / 100;
+        return '₹' + val.toLocaleString('en-IN', {
+          minimumFractionDigits: val % 1 === 0 ? 0 : 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(message, tone = 'emerald') {
+        const toast = el('toast');
+        const toastText = el('toastText');
+        toastText.textContent = message;
+        toast.className = 'fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl glass-card text-sm text-white shadow-2xl border ' +
+          (tone === 'rose' ? 'border-rose-400/50' : tone === 'amber' ? 'border-amber-400/50' : 'border-emerald-400/45');
+        toast.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 3200);
+      }
+
+      // Three.js 3D Vault / Shield + Floating Golden Rupee Coin + Floor Reflection
+      function initVault3D() {
+        const canvas = el('vaultCanvas');
+        const fallback = el('vaultFallback');
+        const container = el('vaultStageContainer');
+        if (!canvas || !container) return;
+
+        const showFallback = () => {
+          canvas.classList.add('hidden');
+          if (fallback) fallback.classList.remove('hidden');
+        };
+
+        try {
+          if (typeof window.THREE === 'undefined') {
+            showFallback();
+            return;
+          }
+          const THREE = window.THREE;
+          const gl = canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+          if (!gl) {
+            showFallback();
+            return;
+          }
+
+          const renderer = new THREE.WebGLRenderer({
+            canvas,
+            alpha: true,
+            antialias: true,
+            powerPreference: 'high-performance'
+          });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+          const scene = new THREE.Scene();
+          const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+          camera.position.set(0, 0.55, 6.4);
+          camera.lookAt(0, -0.15, 0);
+
+          const resize = () => {
+            const w = Math.max(200, container.clientWidth);
+            const h = Math.max(200, container.clientHeight);
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h, false);
+          };
+          resize();
+
+          if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(resize).observe(container);
+          } else {
+            window.addEventListener('resize', resize);
+          }
+
+          // Studio Lights (restrained metallic FinTech lighting)
+          scene.add(new THREE.AmbientLight(0xcbd5e1, 0.65));
+          const keyLight = new THREE.DirectionalLight(0xf8fafc, 1.65);
+          keyLight.position.set(3.8, 5.2, 4.8);
+          scene.add(keyLight);
+
+          const rimBackLight = new THREE.DirectionalLight(0x94a3b8, 0.85);
+          rimBackLight.position.set(-4.0, -1.5, -3.0);
+          scene.add(rimBackLight);
+
+          const emeraldLight = new THREE.PointLight(0x10b981, 0.95, 10);
+          emeraldLight.position.set(-2.5, 1.0, 2.6);
+          scene.add(emeraldLight);
+
+          const cyanLight = new THREE.PointLight(0x38bdf8, 0.75, 10);
+          cyanLight.position.set(2.6, 0.7, 2.4);
+          scene.add(cyanLight);
+
+          const goldLight = new THREE.PointLight(0xfbbf24, 1.0, 7);
+          goldLight.position.set(0.7, 1.2, 2.8);
+          scene.add(goldLight);
+
+          // Helper: Brushed dark-titanium / steel micro-grain texture
+          function createBrushedMetalTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512;
+            c.height = 512;
+            const ctx = c.getContext('2d');
+            const g = ctx.createLinearGradient(0, 0, 512, 512);
+            g.addColorStop(0, '#1e293b');
+            g.addColorStop(0.5, '#0f172a');
+            g.addColorStop(1, '#1a2436');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, 512, 512);
+            for (let y = 0; y < 512; y += 2) {
+              const alpha = (Math.random() * 0.045).toFixed(3);
+              ctx.fillStyle = Math.random() > 0.5 ? `rgba(255,255,255,${alpha})` : `rgba(0,0,0,${alpha})`;
+              ctx.fillRect(0, y, 512, 1);
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.anisotropy = 4;
+            return tex;
+          }
+
+          // Helper: Create high-DPI engraved Rupee coin texture
+          function createCoinFaceTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512;
+            c.height = 512;
+            const ctx = c.getContext('2d');
+            const grad = ctx.createRadialGradient(210, 190, 24, 256, 256, 250);
+            grad.addColorStop(0, '#fde68a');
+            grad.addColorStop(0.5, '#d97706');
+            grad.addColorStop(1, '#78350f');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 512, 512);
+
+            ctx.strokeStyle = 'rgba(254, 243, 199, 0.55)';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.arc(256, 256, 224, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(120, 53, 15, 0.55)';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([12, 10]);
+            ctx.beginPath();
+            ctx.arc(256, 256, 196, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#451a03';
+            ctx.font = 'bold 230px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('₹', 258, 272);
+
+            ctx.fillStyle = 'rgba(254, 249, 195, 0.55)';
+            ctx.font = 'bold 230px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('₹', 254, 268);
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.anisotropy = 4;
+            return tex;
+          }
+
+          // Helper: Subtle studio floor reflection glow texture
+          function createFloorGlowTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512;
+            c.height = 512;
+            const ctx = c.getContext('2d');
+            const g = ctx.createRadialGradient(256, 256, 12, 256, 256, 252);
+            g.addColorStop(0, 'rgba(16, 185, 129, 0.20)');
+            g.addColorStop(0.35, 'rgba(56, 189, 248, 0.09)');
+            g.addColorStop(0.65, 'rgba(148, 163, 184, 0.04)');
+            g.addColorStop(1, 'rgba(5, 8, 16, 0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, 512, 512);
+
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+            ctx.lineWidth = 1.5;
+            for (const r of [90, 150, 210]) {
+              ctx.beginPath();
+              ctx.arc(256, 256, r, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            return new THREE.CanvasTexture(c);
+          }
+
+          const brushedMetalTex = createBrushedMetalTexture();
+
+          function buildVaultAssembly(isReflection) {
+            const root = new THREE.Group();
+            const opacity = isReflection ? 0.16 : 1.0;
+
+            const vaultGroup = new THREE.Group();
+            const titaniumMat = new THREE.MeshStandardMaterial({
+              color: 0x1e293b,
+              map: brushedMetalTex,
+              bumpMap: brushedMetalTex,
+              bumpScale: 0.015,
+              metalness: 0.90,
+              roughness: 0.28,
+              transparent: isReflection,
+              opacity
+            });
+            const shieldDisc = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.48, 0.24, 8), titaniumMat);
+            shieldDisc.rotation.x = Math.PI / 2;
+            vaultGroup.add(shieldDisc);
+
+            const outerRimMat = new THREE.MeshStandardMaterial({
+              color: 0x64748b,
+              emissive: 0x0f172a,
+              emissiveIntensity: 0.15,
+              metalness: 0.95,
+              roughness: 0.22,
+              transparent: isReflection,
+              opacity
+            });
+            const outerRim = new THREE.Mesh(new THREE.TorusGeometry(1.44, 0.045, 16, 8), outerRimMat);
+            outerRim.rotation.z = Math.PI / 8;
+            outerRim.position.z = 0.09;
+            vaultGroup.add(outerRim);
+
+            const innerGlowMat = new THREE.MeshStandardMaterial({
+              color: 0x10b981,
+              emissive: 0x059669,
+              emissiveIntensity: isReflection ? 0.12 : 0.34,
+              metalness: 0.85,
+              roughness: 0.25,
+              transparent: isReflection,
+              opacity
+            });
+            const innerRing = new THREE.Mesh(new THREE.TorusGeometry(1.04, 0.026, 18, 48), innerGlowMat);
+            innerRing.position.z = 0.125;
+            vaultGroup.add(innerRing);
+
+            const spokeMat = new THREE.MeshStandardMaterial({
+              color: 0x64748b,
+              metalness: 0.94,
+              roughness: 0.26,
+              transparent: isReflection,
+              opacity
+            });
+            for (let i = 0; i < 6; i++) {
+              const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.60, 0.08), spokeMat);
+              const angle = (i * Math.PI) / 3;
+              spoke.position.set(Math.cos(angle) * 0.68, Math.sin(angle) * 0.68, 0.115);
+              spoke.rotation.z = angle + Math.PI / 2;
+              vaultGroup.add(spoke);
+            }
+
+            const coreDisc = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.42, 0.44, 0.28, 32),
+              new THREE.MeshStandardMaterial({
+                color: 0x0f172a,
+                emissive: 0x064e3b,
+                emissiveIntensity: isReflection ? 0.08 : 0.18,
+                metalness: 0.92,
+                roughness: 0.22,
+                transparent: isReflection,
+                opacity
+              })
+            );
+            coreDisc.rotation.x = Math.PI / 2;
+            vaultGroup.add(coreDisc);
+
+            root.add(vaultGroup);
+            return { root, vaultGroup };
+          }
+
+          const mainStage = buildVaultAssembly(false);
+          mainStage.root.position.set(0, 0.28, 0);
+          scene.add(mainStage.root);
+
+          // Mirror reflection below floor plane
+          const reflectionStage = buildVaultAssembly(true);
+          reflectionStage.root.scale.set(1, -0.55, 1);
+          reflectionStage.root.position.set(0, -2.25, 0);
+          scene.add(reflectionStage.root);
+
+          // Floating Golden Rupee Coin (~30% smaller, restrained satin gold)
+          const coinFaceTex = createCoinFaceTexture();
+          const coinEdgeMat = new THREE.MeshStandardMaterial({
+            color: 0xd97706,
+            emissive: 0x451a03,
+            emissiveIntensity: 0.12,
+            metalness: 0.92,
+            roughness: 0.24
+          });
+          const coinFaceMat = new THREE.MeshStandardMaterial({
+            map: coinFaceTex,
+            metalness: 0.88,
+            roughness: 0.22,
+            emissive: 0x3b2300,
+            emissiveIntensity: 0.10
+          });
+          const coinGeo = new THREE.CylinderGeometry(0.40, 0.40, 0.075, 48);
+          const coinMesh = new THREE.Mesh(coinGeo, [coinEdgeMat, coinFaceMat, coinFaceMat]);
+          coinMesh.rotation.x = Math.PI / 2;
+          const coinGroup = new THREE.Group();
+          coinGroup.add(coinMesh);
+          coinGroup.position.set(0.76, 0.36, 1.02);
+          scene.add(coinGroup);
+
+          // Coin reflection
+          const coinRefl = coinMesh.clone();
+          coinRefl.material = [
+            new THREE.MeshStandardMaterial({ color: 0xd97706, transparent: true, opacity: 0.12, metalness: 0.85, roughness: 0.3 }),
+            new THREE.MeshStandardMaterial({ map: coinFaceTex, transparent: true, opacity: 0.14, metalness: 0.85, roughness: 0.3 }),
+            new THREE.MeshStandardMaterial({ map: coinFaceTex, transparent: true, opacity: 0.14, metalness: 0.85, roughness: 0.3 })
+          ];
+          const coinReflGroup = new THREE.Group();
+          coinReflGroup.add(coinRefl);
+          coinReflGroup.scale.set(1, -0.55, 1);
+          coinReflGroup.position.set(0.76, -2.28, 1.02);
+          scene.add(coinReflGroup);
+
+          // Reflective Studio Floor Disc
+          const floorTex = createFloorGlowTexture();
+          const floorMesh = new THREE.Mesh(
+            new THREE.CircleGeometry(3.4, 64),
+            new THREE.MeshBasicMaterial({ map: floorTex, transparent: true, depthWrite: false })
+          );
+          floorMesh.rotation.x = -Math.PI / 2;
+          floorMesh.position.y = -1.48;
+          scene.add(floorMesh);
+
+          // Subtle micro-particles
+          const particleCount = 32;
+          const pPos = new Float32Array(particleCount * 3);
+          for (let i = 0; i < particleCount; i++) {
+            pPos[i * 3] = (Math.random() - 0.5) * 6.0;
+            pPos[i * 3 + 1] = (Math.random() - 0.5) * 3.5;
+            pPos[i * 3 + 2] = (Math.random() - 0.5) * 3.0;
+          }
+          const pGeo = new THREE.BufferGeometry();
+          pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+          const particles = new THREE.Points(
+            pGeo,
+            new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.03, transparent: true, opacity: 0.25 })
+          );
+          scene.add(particles);
+
+          let pointerX = 0;
+          let pointerY = 0;
+          container.addEventListener('mousemove', (e) => {
+            const rect = container.getBoundingClientRect();
+            pointerX = ((e.clientX - rect.left) / rect.width - 0.5) * 0.45;
+            pointerY = ((e.clientY - rect.top) / rect.height - 0.5) * 0.25;
+          });
+          container.addEventListener('mouseleave', () => {
+            pointerX = 0;
+            pointerY = 0;
+          });
+
+          let t = 0;
+          let rafId = null;
+          const animate = () => {
+            rafId = requestAnimationFrame(animate);
+            if (document.hidden) return;
+            t += 0.014;
+
+            const vaultRotY = Math.sin(t * 0.65) * 0.28 + pointerX * 0.8;
+            const vaultRotX = Math.cos(t * 0.45) * 0.08 + pointerY * 0.6;
+            const vaultBob = Math.sin(t * 1.1) * 0.07;
+
+            mainStage.vaultGroup.rotation.y = vaultRotY;
+            mainStage.vaultGroup.rotation.x = vaultRotX;
+            mainStage.root.position.y = 0.28 + vaultBob;
+
+            reflectionStage.vaultGroup.rotation.y = vaultRotY;
+            reflectionStage.vaultGroup.rotation.x = -vaultRotX;
+            reflectionStage.root.position.y = -2.25 - vaultBob * 0.55;
+
+            const coinRotY = t * 1.35;
+            const coinBob = Math.sin(t * 1.85) * 0.14;
+            coinGroup.rotation.y = coinRotY;
+            coinGroup.rotation.z = Math.sin(t * 1.2) * 0.08;
+            coinGroup.position.y = 0.42 + coinBob;
+
+            coinReflGroup.rotation.y = coinRotY;
+            coinReflGroup.position.y = -2.28 - coinBob * 0.55;
+
+            particles.rotation.y = t * 0.08;
+            renderer.render(scene, camera);
+          };
+          animate();
+
+          window.addEventListener('beforeunload', () => {
+            if (rafId) cancelAnimationFrame(rafId);
+            renderer.dispose();
+          });
+        } catch (_) {
+          showFallback();
+        }
+      }
+
+      function attachCardTilt() {
+        const cards = document.querySelectorAll('.tilt-card');
+        cards.forEach((card) => {
+          card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+            const rotX = (-y * 4.5).toFixed(2);
+            const rotY = (x * 4.5).toFixed(2);
+            card.style.transform = `perspective(1000px) translate3d(0, -3px, 0) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+          });
+          card.addEventListener('mouseleave', () => {
+            card.style.transform = 'perspective(1000px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg)';
+          });
+        });
+      }
+
+      function buildTeluguReasoning(bill) {
+        if (!bill) return '';
+        if (bill.status === 'APPROVED') {
+          return `తెలుగు సారాంశం: ${bill.vendorName} (${bill.invoiceNumber}) బిల్లులో 15-అంకెల GSTIN, CGST+SGST గణితం మరియు ధర పెంపు నియమాలు అన్నీ 100% సరైనవి. మొత్తం ${formatINR(bill.grandTotal)} చెల్లింపుకు సురక్షితం మరియు ITC క్లెయిమ్ చేయవచ్చు.`;
+        }
+        if (bill.status === 'FLAGGED') {
+          const fails = [];
+          if (!bill.rules?.duplicateCheck?.passed) fails.push('నకిలీ ఇన్‌వాయిస్');
+          if (!bill.rules?.cgstSgstCheck?.passed) fails.push('CGST+SGST విభజన లోపం');
+          if (!bill.rules?.grandTotalCheck?.passed) fails.push('గ్రాండ్ టోటల్ గణిత తేడా');
+          if (!bill.rules?.priceHikeCheck?.passed) fails.push('>25% ధర పెంపు');
+          return `తెలుగు సారాంశం: ${bill.vendorName} (${bill.invoiceNumber}) బిల్లులో ${fails.join(', ')} గుర్తించబడింది. ఆదా అయిన నగదు లీకేజీ: ${formatINR(bill.exposureAmount)}. సరిదిద్దిన బిల్లు వచ్చే వరకు చెల్లింపు నిలిపివేయండి.`;
+        }
+        return `తెలుగు సారాంశం: ${bill.vendorName} (${bill.invoiceNumber}) బిల్లు గణితం సరైనదే కానీ 15-అంకెల GSTIN లేదు లేదా తప్పుగా ఉంది. ${formatINR(bill.itcAtRisk)} ITC నష్టపోకుండా ఉండటానికి ముందుగా GSTIN ధృవీకరించండి.`;
+      }
+
+      function localizeRuleDetail(key, rule) {
+        if (state.lang !== 'te') return rule.detail;
+        if (rule.passed) {
+          if (key === 'gstinCheck') return '15-అంకెల GSTIN ఫార్మాట్ 100% సరిగ్గా ఉంది.';
+          if (key === 'cgstSgstCheck') return 'CGST + SGST మొత్తం సరిగ్గా సరిపోలింది.';
+          if (key === 'grandTotalCheck') return 'సబ్‌టోటల్ + GST = గ్రాండ్ టోటల్ ఖచ్చితంగా ఉంది.';
+          if (key === 'duplicateCheck') return 'పాత బిల్లులలో నకిలీ ఇన్‌వాయిస్ నంబర్ లేదు.';
+          if (key === 'priceHikeCheck') return 'ధర మార్పు 25% పరిమితి లోపు ఉంది.';
+        } else {
+          if (key === 'gstinCheck') return 'GSTIN ఖాళీగా ఉంది లేదా 15-అంకెల ఫార్మాట్ తప్పుగా ఉంది — ITC ప్రమాదం.';
+          if (key === 'cgstSgstCheck') return 'CGST + SGST గణిత విభజనలో తేడా గుర్తించబడింది.';
+          if (key === 'grandTotalCheck') return 'సబ్‌టోటల్ + GST మొత్తం గ్రాండ్ టోటల్‌తో సరిపోలడం లేదు.';
+          if (key === 'duplicateCheck') return 'ఈ ఇన్‌వాయిస్ నంబర్ ఇప్పటికే లెడ్జర్‌లో ఉంది (నకిలీ బిల్లు).';
+          if (key === 'priceHikeCheck') return 'గత బిల్లు ధర కంటే >25% అధిక ధర పెంపు గుర్తించబడింది.';
+        }
+        return rule.detail;
+      }
+
+      function applyLanguage() {
+        const lang = state.lang;
+        const dict = I18N[lang];
+
+        el('langEnBtn').className = lang === 'en'
+          ? 'px-3 py-1 rounded-lg text-xs font-bold transition bg-emerald-500/20 text-emerald-200 border border-emerald-400/45'
+          : 'px-3 py-1 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white border border-transparent';
+        el('langTeBtn').className = lang === 'te'
+          ? 'px-3 py-1 rounded-lg text-xs font-bold transition bg-emerald-500/20 text-emerald-200 border border-emerald-400/45'
+          : 'px-3 py-1 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white border border-transparent';
+
+        el('heroHeadline').textContent = dict.heroHeadline;
+        el('heroSubtitle').textContent = dict.heroSubtitle;
+        el('heroQuickAuditLabel').textContent = dict.heroQuickAuditLabel;
+        el('heroUploadLabel').textContent = dict.heroUploadLabel;
+        el('heroProtectedNote').textContent = dict.heroProtectedNote;
+        el('liveSyncBadge').textContent = dict.liveSyncBadge;
+        el('labelMoneySaved').textContent = dict.labelMoneySaved;
+        el('exportCsvTopLabel').textContent = dict.exportCsvBtn;
+        el('exportCsvTableLabel').textContent = dict.exportCsvBtn;
+
+        el('kpiLabelTotal').textContent = dict.kpiLabelTotal;
+        el('kpiLabelApproved').textContent = dict.kpiLabelApproved;
+        el('kpiLabelFlagged').textContent = dict.kpiLabelFlagged;
+        el('kpiLabelHold').textContent = dict.kpiLabelHold;
+        el('kpiSubApproved').querySelector('span').textContent = dict.kpiSubApproved;
+        el('kpiSubFlagged').querySelector('span').textContent = dict.kpiSubFlagged;
+        el('kpiSubHold').querySelector('span').textContent = dict.kpiSubHold;
+
+        el('reasoningTitle').textContent = dict.reasoningTitle;
+        el('mathGuaranteeTag').textContent = dict.mathGuaranteeTag;
+        el('disputeEmailLabel').textContent = dict.disputeEmailLabel;
+        if (el('copyEmailBtnText').textContent !== I18N.en.copiedBtn && el('copyEmailBtnText').textContent !== I18N.te.copiedBtn) {
+          el('copyEmailBtnText').textContent = dict.copyEmailBtn;
+        }
+
+        el('chartSectionTitle').querySelector('span').textContent = dict.chartSectionTitle;
+        el('chartScopeAll').textContent = dict.chartScopeAll;
+        el('chartScopeLedger').textContent = dict.chartScopeLedger;
+
+        el('ledgerSectionTitle').querySelector('span').textContent = state.lang === 'te'
+          ? `${dict.ledgerSectionTitle} (${state.kpis.totalBillsAudited} లో ${state.bills.length})`
+          : `${dict.ledgerSectionTitle} (${state.bills.length} of ${state.kpis.totalBillsAudited})`;
+        el('ledgerSectionSub').textContent = dict.ledgerSectionSub;
+        el('searchInput').placeholder = dict.searchPlaceholder;
+        el('emptyTableState').textContent = dict.emptyTable;
+
+        el('thVendor').textContent = dict.thVendor;
+        el('thInvoice').textContent = dict.thInvoice;
+        el('thSubtotal').textContent = dict.thSubtotal;
+        el('thTotal').textContent = dict.thTotal;
+        el('thStatus').textContent = dict.thStatus;
+        el('thActions').textContent = dict.thActions;
+
+        document.querySelectorAll('.filter-text').forEach((span) => {
+          const k = span.dataset.key;
+          if (k === 'all') span.textContent = dict.filterAll;
+          if (k === 'approved') span.textContent = dict.filterApproved;
+          if (k === 'flagged') span.textContent = dict.filterFlagged;
+          if (k === 'hold') span.textContent = dict.filterHold;
+        });
+
+        el('intakeSectionTitle').querySelector('span').textContent = dict.intakeSectionTitle;
+        el('ocrDropTitle').textContent = dict.ocrDropTitle;
+        el('ocrDropSub').textContent = dict.ocrDropSub;
+        el('presetsHeading').textContent = dict.presetsHeading;
+        el('presetsSub').textContent = dict.presetsSub;
+        el('presetCleanTitle').textContent = dict.presetCleanTitle;
+        el('presetCleanSub').textContent = dict.presetCleanSub;
+        el('presetDupTitle').textContent = dict.presetDupTitle;
+        el('presetDupSub').textContent = dict.presetDupSub;
+        el('presetWrongTitle').textContent = dict.presetWrongTitle;
+        el('presetWrongSub').textContent = dict.presetWrongSub;
+        el('presetMissingTitle').textContent = dict.presetMissingTitle;
+        el('presetMissingSub').textContent = dict.presetMissingSub;
+
+        el('formSectionTitle').querySelector('span').textContent = dict.formSectionTitle;
+        el('autoCalcGstBtn').textContent = dict.autoCalcBtn;
+        el('resetFormBtn').textContent = dict.resetFormBtn;
+        el('lblVendor').textContent = dict.lblVendor;
+        el('lblGstin').textContent = dict.lblGstin;
+        el('lblInvoice').textContent = dict.lblInvoice;
+        el('lblItem').textContent = dict.lblItem;
+        el('lblPrevPrice').textContent = dict.lblPrevPrice;
+        el('lblSubtotal').textContent = dict.lblSubtotal;
+        el('lblCgst').textContent = dict.lblCgst;
+        el('lblSgst').textContent = dict.lblSgst;
+        el('lblTotalGst').textContent = dict.lblTotalGst;
+        el('lblGrandTotal').textContent = dict.lblGrandTotal;
+        el('submitAuditLabel').textContent = dict.submitAuditLabel;
+
+        renderKpis();
+        if (state.selectedBill) {
+          renderAuditResult(state.selectedBill, false);
+        }
+        renderTable();
+      }
+
+      function renderKpis() {
+        const k = state.kpis;
+        el('kpiTotal').textContent = k.totalBillsAudited.toLocaleString('en-IN');
+        el('kpiApproved').textContent = k.autoApproved.toLocaleString('en-IN');
+        el('kpiFlagged').textContent = k.flaggedIssues.toLocaleString('en-IN');
+        el('kpiHold').textContent = k.holdForReview.toLocaleString('en-IN');
+
+        const saved = k.moneyAndItcSaved ?? ((k.totalLeakageSaved || 0) + (k.ledgerHoldItcRisk || 0));
+        el('headerSavedAmount').textContent = formatINR(saved);
+
+        const total = Math.max(1, k.totalBillsAudited);
+        el('kpiApprovedBar').style.width = `${Math.round((k.autoApproved / total) * 100)}%`;
+        el('kpiFlaggedBar').style.width = `${Math.round((k.flaggedIssues / total) * 100)}%`;
+        el('kpiHoldBar').style.width = `${Math.round((k.holdForReview / total) * 100)}%`;
+        el('kpiTotalSub').querySelector('span').textContent = state.lang === 'te'
+          ? `${state.bills.length} యాక్టివ్ లెడ్జర్ బిల్లులు`
+          : `${state.bills.length} in active ledger`;
+        el('ledgerSectionTitle').querySelector('span').textContent = state.lang === 'te'
+          ? `${t('ledgerSectionTitle')} (${k.totalBillsAudited} లో ${state.bills.length})`
+          : `${t('ledgerSectionTitle')} (${state.bills.length} of ${k.totalBillsAudited})`;
+      }
+
+      function renderCharts() {
+        if (typeof window.Chart === 'undefined') return;
+
+        const k = state.kpis;
+        const ledgerApproved = state.bills.filter((b) => b.status === 'APPROVED').length;
+        const ledgerFlagged = state.bills.filter((b) => b.status === 'FLAGGED').length;
+        const ledgerHold = state.bills.filter((b) => b.status === 'HOLD').length;
+
+        const statusCounts = state.chartScope === 'all'
+          ? [k.autoApproved, k.flaggedIssues, k.holdForReview]
+          : [ledgerApproved, ledgerFlagged, ledgerHold];
+
+        const doughnutCtx = el('statusDoughnutChart').getContext('2d');
+        if (state.doughnutChart) {
+          state.doughnutChart.data.datasets[0].data = statusCounts;
+          state.doughnutChart.update();
+        } else {
+          state.doughnutChart = new window.Chart(doughnutCtx, {
+            type: 'doughnut',
+            data: {
+              labels: ['Approved', 'Flagged', 'Hold'],
+              datasets: [{
+                data: statusCounts,
+                backgroundColor: [
+                  'rgba(16, 185, 129, 0.88)',
+                  'rgba(244, 63, 94, 0.88)',
+                  'rgba(245, 158, 11, 0.88)'
+                ],
+                borderColor: ['#10b981', '#f43f5e', '#f59e0b'],
+                borderWidth: 1.5,
+                hoverOffset: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '66%',
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  labels: {
+                    color: '#cbd5e1',
+                    boxWidth: 10,
+                    padding: 12,
+                    font: { size: 11 }
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        const approvedAmount = k.ledgerApprovedVolume || 0;
+        const flaggedSavedAmount = state.chartScope === 'all'
+          ? (k.moneyAndItcSaved || k.totalLeakageSaved || 0)
+          : (k.ledgerSavedAmount || 0);
+        const holdItcAmount = k.ledgerHoldItcRisk || 0;
+
+        const barCtx = el('amountBarChart').getContext('2d');
+        const barData = [approvedAmount, flaggedSavedAmount, holdItcAmount];
+        const barLabels = [
+          'Approved Spend (Ledger)',
+          state.chartScope === 'all' ? 'Money & ITC Saved' : 'Flagged Exposure',
+          'Hold ITC At Risk'
+        ];
+
+        if (state.barChart) {
+          state.barChart.data.labels = barLabels;
+          state.barChart.data.datasets[0].data = barData;
+          state.barChart.update();
+        } else {
+          state.barChart = new window.Chart(barCtx, {
+            type: 'bar',
+            data: {
+              labels: barLabels,
+              datasets: [{
+                label: 'Amount (₹)',
+                data: barData,
+                backgroundColor: [
+                  'rgba(16, 185, 129, 0.75)',
+                  'rgba(244, 63, 94, 0.76)',
+                  'rgba(245, 158, 11, 0.76)'
+                ],
+                borderColor: ['#10b981', '#f43f5e', '#f59e0b'],
+                borderWidth: 1.5,
+                borderRadius: 8,
+                maxBarThickness: 48
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => ` ${formatINR(ctx.parsed.y)}`
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: { color: '#94a3b8', font: { size: 10 } }
+                },
+                y: {
+                  beginAtZero: true,
+                  grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                  ticks: {
+                    color: '#94a3b8',
+                    font: { size: 10 },
+                    callback: (val) => '₹' + Number(val).toLocaleString('en-IN')
+                  }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      function renderAuditResult(bill, flash = false) {
+        if (!bill) return;
+        state.selectedBill = bill;
+
+        const card = el('auditResultCard');
+        const badge = el('resultBadge');
+        const headline = el('resultHeadline');
+        const meta = el('resultMeta');
+        const metricVal = el('resultMetricValue');
+        const exposureBox = el('resultExposureBox');
+        const exposureLabel = el('resultExposureLabel');
+        const exposureVal = el('resultExposureValue');
+        const rulesGrid = el('resultRulesGrid');
+        const reasoningCol = el('reasoningCol');
+        const reasoningEl = el('resultReasoning');
+        const reasoningTeEl = el('resultReasoningTe');
+        const disputeBox = el('disputeEmailBox');
+        const disputeText = el('disputeEmailText');
+        const disputeTitle = el('disputeEmailTitle');
+
+        const badgeText = I18N[state.lang].statusBadges[bill.status] || bill.status;
+
+        if (bill.status === 'APPROVED') {
+          badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold tracking-wide uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-400/40';
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> ${escapeHtml(badgeText)}`;
+          exposureLabel.textContent = state.lang === 'te' ? 'నగదు లీకేజీ ప్రమాదం' : 'Cash Leakage Risk';
+          exposureVal.textContent = '₹0 (Clean)';
+          exposureVal.className = 'text-base font-bold font-mono tabular-nums text-emerald-300';
+          exposureBox.className = 'px-3.5 py-2 rounded-xl bg-emerald-950/35 border border-emerald-500/25 text-right';
+        } else if (bill.status === 'FLAGGED') {
+          badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold tracking-wide uppercase bg-rose-500/15 text-rose-300 border border-rose-400/40';
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span> ${escapeHtml(badgeText)}`;
+          exposureLabel.textContent = state.lang === 'te' ? 'ఆదా / నష్ట అంచనా' : 'Est. Savings / Exposure';
+          exposureVal.textContent = formatINR(bill.exposureAmount);
+          exposureVal.className = 'text-base font-bold font-mono tabular-nums text-rose-300';
+          exposureBox.className = 'px-3.5 py-2 rounded-xl bg-rose-950/35 border border-rose-500/30 text-right';
+        } else {
+          badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold tracking-wide uppercase bg-amber-500/15 text-amber-300 border border-amber-400/40';
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> ${escapeHtml(badgeText)}`;
+          exposureLabel.textContent = state.lang === 'te' ? 'ప్రమాదంలో ఉన్న ITC' : 'ITC At Risk';
+          exposureVal.textContent = formatINR(bill.itcAtRisk);
+          exposureVal.className = 'text-base font-bold font-mono tabular-nums text-amber-300';
+          exposureBox.className = 'px-3.5 py-2 rounded-xl bg-amber-950/35 border border-amber-500/30 text-right';
+        }
+
+        const localizedHeadlines = I18N[state.lang].statusHeadlines;
+        headline.textContent = localizedHeadlines[bill.status] || bill.statusHeadline;
+        meta.textContent = `${bill.vendorName} • Inv: ${bill.invoiceNumber} • GSTIN: ${bill.gstin || 'MISSING'} • Item: ${bill.itemName}`;
+        metricVal.textContent = formatINR(bill.grandTotal);
+
+        const ruleOrder = ['gstinCheck', 'cgstSgstCheck', 'grandTotalCheck', 'duplicateCheck', 'priceHikeCheck'];
+        const localizedRuleLabels = I18N[state.lang].ruleLabels;
+        rulesGrid.innerHTML = ruleOrder.map((key) => {
+          const rule = bill.rules?.[key];
+          if (!rule) return '';
+          const isHoldOnly = key === 'gstinCheck' && !rule.passed && bill.status === 'HOLD';
+          const borderClass = rule.passed
+            ? 'border-emerald-500/25 bg-emerald-950/20'
+            : isHoldOnly
+              ? 'border-amber-500/35 bg-amber-950/25'
+              : 'border-rose-500/35 bg-rose-950/25';
+          const pillClass = rule.passed
+            ? 'text-emerald-300 bg-emerald-500/15 border-emerald-400/30'
+            : isHoldOnly
+              ? 'text-amber-300 bg-amber-500/15 border-amber-400/30'
+              : 'text-rose-300 bg-rose-500/15 border-rose-400/30';
+          const pillLabel = rule.passed ? 'PASS' : isHoldOnly ? 'HOLD' : 'FAIL';
+
+          return `
+            <div class="rounded-xl p-3 border ${borderClass}">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-xs font-bold text-white">${escapeHtml(localizedRuleLabels[key] || rule.label)}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${pillClass}">${pillLabel}</span>
+              </div>
+              <p class="text-[11px] text-slate-300 leading-snug">${escapeHtml(localizeRuleDetail(key, rule))}</p>
+            </div>
+          `;
+        }).join('');
+
+        reasoningEl.textContent = bill.reasoning || '';
+        if (state.lang === 'te') {
+          reasoningTeEl.textContent = buildTeluguReasoning(bill);
+          reasoningTeEl.classList.remove('hidden');
+        } else {
+          reasoningTeEl.classList.add('hidden');
+        }
+
+        if (bill.status === 'FLAGGED' || bill.status === 'HOLD') {
+          reasoningCol.className = 'lg:col-span-7 rounded-xl bg-slate-950/75 border border-slate-800/90 p-4';
+          disputeBox.classList.remove('hidden');
+          disputeBox.className = `lg:col-span-5 rounded-xl bg-slate-950/85 p-4 flex flex-col justify-between gap-3 border ${
+            bill.status === 'FLAGGED' ? 'border-rose-500/35' : 'border-amber-500/35'
+          }`;
+          disputeTitle.className = `flex items-center gap-2 text-xs font-bold uppercase tracking-wider ${
+            bill.status === 'FLAGGED' ? 'text-rose-300' : 'text-amber-300'
+          }`;
+          disputeText.textContent = bill.disputeEmail || '';
+          el('copyEmailBtnText').textContent = t('copyEmailBtn');
+        } else {
+          reasoningCol.className = 'lg:col-span-12 rounded-xl bg-slate-950/75 border border-slate-800/90 p-4';
+          disputeBox.classList.add('hidden');
+        }
+
+        if (flash) {
+          card.classList.remove('audit-flash');
+          void card.offsetWidth;
+          card.classList.add('audit-flash');
+        }
+        refreshIcons();
+      }
+
+      function updateFilterCounts() {
+        const all = state.bills.length;
+        const approved = state.bills.filter((b) => b.status === 'APPROVED').length;
+        const flagged = state.bills.filter((b) => b.status === 'FLAGGED').length;
+        const hold = state.bills.filter((b) => b.status === 'HOLD').length;
+
+        el('countAll').textContent = all;
+        el('countApproved').textContent = approved;
+        el('countFlagged').textContent = flagged;
+        el('countHold').textContent = hold;
+
+        document.querySelectorAll('.filter-pill').forEach((btn) => {
+          const f = btn.dataset.filter;
+          const active = f === state.activeFilter;
+          btn.className = 'filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold border transition ' + (
+            active
+              ? f === 'FLAGGED'
+                ? 'bg-rose-500/20 text-rose-200 border-rose-400/45'
+                : f === 'HOLD'
+                  ? 'bg-amber-500/20 text-amber-200 border-amber-400/45'
+                  : 'bg-emerald-500/20 text-emerald-200 border-emerald-400/45'
+              : 'bg-slate-900/80 text-slate-400 border-slate-700/60 hover:text-white'
+          );
+        });
+      }
+
+      function renderTable() {
+        updateFilterCounts();
+        const q = state.searchQuery.trim().toLowerCase();
+
+        const filtered = state.bills.filter((b) => {
+          if (state.activeFilter !== 'ALL' && b.status !== state.activeFilter) return false;
+          if (!q) return true;
+          return (
+            String(b.vendorName || '').toLowerCase().includes(q) ||
+            String(b.invoiceNumber || '').toLowerCase().includes(q) ||
+            String(b.itemName || '').toLowerCase().includes(q) ||
+            String(b.gstin || '').toLowerCase().includes(q)
+          );
+        });
+
+        const tbody = el('billsTableBody');
+        const empty = el('emptyTableState');
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        tbody.innerHTML = filtered.map((b) => {
+          const isSelected = state.selectedBill && state.selectedBill.id === b.id;
+          const statusLabel = state.lang === 'te'
+            ? (b.status === 'APPROVED' ? 'ఆమోదం' : b.status === 'FLAGGED' ? 'ఫ్లాగ్' : 'హోల్డ్')
+            : b.status;
+          const statusBadge =
+            b.status === 'APPROVED'
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">${statusLabel}</span>`
+              : b.status === 'FLAGGED'
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-400/35">${statusLabel}</span>`
+                : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/35">${statusLabel}</span>`;
+
+          const hikeLabel = b.previousPrice > 0
+            ? `<span class="${b.priceChangePct > 25 ? 'text-rose-300 font-semibold' : 'text-slate-400'}">${b.priceChangePct >= 0 ? '+' : ''}${b.priceChangePct}% vs prev</span>`
+            : '<span class="text-slate-500">No prev price</span>';
+
+          return `
+            <tr data-bill-id="${escapeHtml(b.id)}" class="bill-row cursor-pointer transition-colors ${isSelected ? 'bg-emerald-500/10' : 'hover:bg-slate-900/75'}">
+              <td class="py-3 px-3.5 align-top">
+                <div class="font-semibold text-white">${escapeHtml(b.vendorName)}</div>
+                <div class="text-[11px] font-mono ${b.gstin ? 'text-slate-400' : 'text-amber-300'}">
+                  ${escapeHtml(b.gstin || 'MISSING GSTIN')}
+                </div>
+              </td>
+              <td class="py-3 px-3 align-top">
+                <div class="font-mono text-xs text-cyan-300">${escapeHtml(b.invoiceNumber)}</div>
+                <div class="text-xs text-slate-300 truncate max-w-[190px]" title="${escapeHtml(b.itemName)}">${escapeHtml(b.itemName)}</div>
+                <div class="text-[11px]">${hikeLabel}</div>
+              </td>
+              <td class="py-3 px-3 align-top text-right font-mono tabular-nums">
+                <div class="text-xs text-slate-200">${formatINR(b.currentSubtotal)}</div>
+                <div class="text-[11px] text-slate-400">GST: ${formatINR(b.totalGst)}</div>
+              </td>
+              <td class="py-3 px-3 align-top text-right font-mono tabular-nums">
+                <div class="font-semibold text-white">${formatINR(b.grandTotal)}</div>
+                ${b.exposureAmount > 0 ? `<div class="text-[11px] text-rose-300">Save ${formatINR(b.exposureAmount)}</div>` : ''}
+                ${b.status === 'HOLD' && b.itcAtRisk > 0 ? `<div class="text-[11px] text-amber-300">ITC ${formatINR(b.itcAtRisk)}</div>` : ''}
+              </td>
+              <td class="py-3 px-3 align-top text-center">
+                ${statusBadge}
+              </td>
+              <td class="py-3 px-3 align-top text-right">
+                <button
+                  type="button"
+                  data-delete-id="${escapeHtml(b.id)}"
+                  title="Delete bill"
+                  class="delete-bill-btn inline-flex items-center justify-center p-1.5 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 transition"
+                >
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        refreshIcons();
+      }
+
+      async function fetchBills() {
+        try {
+          const res = await fetch('/api/bills');
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (Array.isArray(data.bills) && data.bills.length > 0) {
+            state.bills = data.bills;
+          }
+          if (data.kpis) {
+            state.kpis = data.kpis;
+          }
+          renderKpis();
+          renderCharts();
+          renderTable();
+          if (state.bills.length > 0) {
+            renderAuditResult(state.bills[0], false);
+          }
+        } catch (err) {
+          console.error('Failed to fetch bills from backend:', err);
+          renderKpis();
+          renderCharts();
+          renderTable();
+          if (state.selectedBill) renderAuditResult(state.selectedBill, false);
+        }
+      }
+
+      function populateForm(values) {
+        const cgstVal = Number(values.cgst || 0);
+        const sgstVal = Number(values.sgst || 0);
+        const totalGstVal = values.totalGst !== undefined && values.totalGst !== ''
+          ? values.totalGst
+          : Math.round((cgstVal + sgstVal + Number.EPSILON) * 100) / 100;
+
+        el('vendorName').value = values.vendorName ?? '';
+        el('gstin').value = values.gstin ?? '';
+        el('invoiceNumber').value = values.invoiceNumber ?? '';
+        el('itemName').value = values.itemName ?? '';
+        el('previousPrice').value = values.previousPrice ?? '';
+        el('currentSubtotal').value = values.currentSubtotal ?? '';
+        el('cgst').value = values.cgst ?? '';
+        el('sgst').value = values.sgst ?? '';
+        el('totalGst').value = totalGstVal;
+        el('grandTotal').value = values.grandTotal ?? '';
+        state.totalGstManuallyEdited = values.totalGst !== undefined && Math.abs(Number(values.totalGst) - (cgstVal + sgstVal)) > 0.01;
+        el('formError').classList.add('hidden');
+      }
+
+      function getFormPayload() {
+        const cgst = Number(el('cgst').value || 0);
+        const sgst = Number(el('sgst').value || 0);
+        const totalGstRaw = el('totalGst').value;
+        const totalGst = totalGstRaw !== '' ? Number(totalGstRaw) : Math.round((cgst + sgst + Number.EPSILON) * 100) / 100;
+        return {
+          vendorName: el('vendorName').value.trim(),
+          gstin: el('gstin').value.trim().toUpperCase(),
+          invoiceNumber: el('invoiceNumber').value.trim().toUpperCase(),
+          itemName: el('itemName').value.trim(),
+          previousPrice: Number(el('previousPrice').value || 0),
+          currentSubtotal: Number(el('currentSubtotal').value || 0),
+          cgst,
+          sgst,
+          totalGst,
+          grandTotal: Number(el('grandTotal').value || 0)
+        };
+      }
+
+      // Smooth ~1.4s 2-Second Audit Progress Sequence alongside real API call
+      async function runProgressSequence() {
+        const banner = el('auditProgressBanner');
+        const textEl = el('auditProgressText');
+        const pctEl = el('auditProgressPct');
+        const fillEl = el('auditProgressFill');
+        const steps = I18N[state.lang].progressSteps;
+        const pcts = [25, 55, 82, 100];
+
+        banner.classList.remove('hidden');
+        for (let i = 0; i < steps.length; i++) {
+          textEl.textContent = steps[i];
+          pctEl.textContent = `${pcts[i]}%`;
+          fillEl.style.width = `${pcts[i]}%`;
+          await new Promise((r) => setTimeout(r, 340));
+        }
+        banner.classList.add('hidden');
+      }
+
+      async function submitAudit(payload) {
+        if (state.isAuditing) return;
+        state.isAuditing = true;
+
+        const submitBtn = el('submitAuditBtn');
+        const errBox = el('formError');
+        errBox.classList.add('hidden');
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-70');
+
+        el('auditResultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        try {
+          const fetchPromise = fetch('/api/bills/audit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          const [res] = await Promise.all([fetchPromise, runProgressSequence()]);
+          const data = await res.json();
+          if (!res.ok) {
+            errBox.textContent = data.error || 'Audit submission failed.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+
+          state.bills = data.bills || [];
+          state.kpis = data.kpis || state.kpis;
+          renderKpis();
+          renderCharts();
+          renderAuditResult(data.bill, true);
+          renderTable();
+
+          if (data.bill.status === 'APPROVED') {
+            showToast(`AUTO-APPROVED: ${data.bill.invoiceNumber} is clean & safe to pay.`, 'emerald');
+          } else if (data.bill.status === 'FLAGGED') {
+            showToast(`FLAGGED: ${data.bill.invoiceNumber} — leakage/error detected!`, 'rose');
+          } else {
+            showToast(`HOLD: ${data.bill.invoiceNumber} requires GSTIN verification.`, 'amber');
+          }
+        } catch (err) {
+          console.error('Audit error:', err);
+          errBox.textContent = 'Server error while auditing invoice. Make sure node server.js is running.';
+          errBox.classList.remove('hidden');
+        } finally {
+          state.isAuditing = false;
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-70');
+        }
+      }
+
+      async function deleteBill(id) {
+        try {
+          const res = await fetch(`/api/bills/${encodeURIComponent(id)}`, { method: 'DELETE' });
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(data.error || 'Delete failed.', 'rose');
+            return;
+          }
+          state.bills = data.bills || [];
+          state.kpis = data.kpis || state.kpis;
+
+          if (state.selectedBill && state.selectedBill.id === id) {
+            state.selectedBill = state.bills[0] || null;
+            if (state.selectedBill) {
+              renderAuditResult(state.selectedBill, false);
+            }
+          }
+
+          renderKpis();
+          renderCharts();
+          renderTable();
+          showToast('Bill removed from ledger and KPIs updated.', 'emerald');
+        } catch (err) {
+          console.error('Delete error:', err);
+          showToast('Failed to delete bill.', 'rose');
+        }
+      }
+
+      function buildPresetPayload(type) {
+        const rand4 = Math.floor(1000 + Math.random() * 9000);
+        if (type === 'clean') {
+          return {
+            vendorName: 'Bharat Steel & Pipes Pvt Ltd',
+            gstin: '27AABCU9603R1ZM',
+            invoiceNumber: `BSP-2026-${rand4}`,
+            itemName: 'MS Seamless Pipes 2-inch (50 Lengths)',
+            previousPrice: 27000,
+            currentSubtotal: 28000,
+            cgst: 700,
+            sgst: 700,
+            totalGst: 1400,
+            grandTotal: 29400
+          };
+        }
+        if (type === 'duplicate') {
+          const existing = state.bills.find((b) => b.invoiceNumber) || {
+            vendorName: 'Mahalaxmi Agro Traders',
+            gstin: '27AABCM4821K1Z5',
+            invoiceNumber: 'INV-2026-1042',
+            itemName: 'Basmati Rice Premium (50kg x 20 Bags)',
+            previousPrice: 44000,
+            currentSubtotal: 45000,
+            cgst: 1125,
+            sgst: 1125,
+            totalGst: 2250,
+            grandTotal: 47250
+          };
+          const cgst = Number(existing.cgst || 1125);
+          const sgst = Number(existing.sgst || 1125);
+          return {
+            vendorName: existing.vendorName,
+            gstin: existing.gstin || '27AABCM4821K1Z5',
+            invoiceNumber: existing.invoiceNumber,
+            itemName: existing.itemName,
+            previousPrice: existing.previousPrice || 44000,
+            currentSubtotal: existing.currentSubtotal || 45000,
+            cgst,
+            sgst,
+            totalGst: existing.totalGst ?? (cgst + sgst),
+            grandTotal: existing.grandTotal || 47250
+          };
+        }
+        if (type === 'wrongGstHike') {
+          return {
+            vendorName: 'Apex Polymer & Packaging',
+            gstin: '29AABCA4521R1Z3',
+            invoiceNumber: `APP-2026-${rand4}`,
+            itemName: 'LDPE Stretch Film Rolls (120 Rolls)',
+            previousPrice: 12000,
+            currentSubtotal: 16800,
+            cgst: 2016,
+            sgst: 1512,
+            totalGst: 3800,
+            grandTotal: 21450
+          };
+        }
+        return {
+          vendorName: 'Ramesh & Sons Mandi Supply',
+          gstin: '',
+          invoiceNumber: `RSM-2026-${rand4}`,
+          itemName: 'Chana Dal Grade-A Bulk (50kg x 10 Bags)',
+          previousPrice: 29000,
+          currentSubtotal: 30000,
+          cgst: 750,
+          sgst: 750,
+          totalGst: 1500,
+          grandTotal: 31500
+        };
+      }
+
+      function simulateOcrFromFile(file) {
+        if (!file) return;
+        const name = file.name.toLowerCase();
+        let extracted;
+        if (name.includes('dup')) {
+          extracted = buildPresetPayload('duplicate');
+        } else if (name.includes('hike') || name.includes('wrong') || name.includes('error')) {
+          extracted = buildPresetPayload('wrongGstHike');
+        } else if (name.includes('missing') || name.includes('nogst') || name.includes('hold')) {
+          extracted = buildPresetPayload('missingGstin');
+        } else {
+          const rand4 = Math.floor(1000 + Math.random() * 9000);
+          extracted = {
+            vendorName: 'Patel Industrial Consumables',
+            gstin: '24AABCP6182F1Z6',
+            invoiceNumber: `OCR-${rand4}`,
+            itemName: 'Packaging Tape & Bubble Wrap Lot',
+            previousPrice: 14000,
+            currentSubtotal: 15000,
+            cgst: 1350,
+            sgst: 1350,
+            totalGst: 2700,
+            grandTotal: 17700
+          };
+        }
+        populateForm(extracted);
+        el('ocrNoticeText').textContent = state.lang === 'te'
+          ? `"${file.name}" నుండి OCR వివరాలు సేకరించబడ్డాయి — 2-సెకన్ల ఆడిట్ జరుగుతోంది.`
+          : `OCR extracted fields from "${file.name}" and ran 2-sec live audit.`;
+        el('ocrNotice').classList.remove('hidden');
+        submitAudit(extracted);
+      }
+
+      async function copyDisputeEmail() {
+        const text = el('disputeEmailText').textContent || '';
+        if (!text) return;
+        const btnText = el('copyEmailBtnText');
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          btnText.textContent = t('copiedBtn');
+          showToast(
+            state.lang === 'te' ? 'సప్లయర్ డిస్ప్యూట్ ఇమెయిల్ కాపీ అయింది.' : 'Supplier dispute email copied to clipboard.',
+            'emerald'
+          );
+          setTimeout(() => {
+            btnText.textContent = t('copyEmailBtn');
+          }, 2200);
+        } catch (err) {
+          console.error('Copy failed:', err);
+          showToast('Could not copy automatically — please select text manually.', 'amber');
+        }
+      }
+
+      function csvEscapeClient(value) {
+        let str = value === null || value === undefined ? '' : String(value);
+        if (/^[=+\-@\t\r]/.test(str)) str = `'${str}`;
+        if (/[",\n\r]/.test(str)) return `"${str.replace(/"/g, '""')}"`;
+        return str;
+      }
+
+      async function triggerCsvDownload() {
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        const filename = `ledgerguard-audit-report-${dateStamp}.csv`;
+        try {
+          const res = await fetch('/api/bills/export-csv');
+          if (!res.ok) throw new Error('Server CSV failed');
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        } catch (_) {
+          // Client-side fallback if server is unreachable
+          const headers = ['Bill ID', 'Vendor Name', 'GSTIN', 'Invoice Number', 'Item Name', 'Subtotal', 'Total GST', 'Grand Total', 'Status', 'Reasoning'];
+          const rows = state.bills.map((b) => [b.id, b.vendorName, b.gstin || 'MISSING', b.invoiceNumber, b.itemName, b.currentSubtotal, b.totalGst, b.grandTotal, b.status, b.reasoning]);
+          const csv = '\uFEFF' + [headers, ...rows].map((r) => r.map(csvEscapeClient).join(',')).join('\r\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }
+        showToast(
+          state.lang === 'te' ? 'CSV ఆడిట్ రిపోర్ట్ డౌన్‌లోడ్ అయింది.' : 'Downloaded LedgerGuard CSV Audit Report.',
+          'emerald'
+        );
+      }
+
+      function wireEvents() {
+        el('langEnBtn').addEventListener('click', () => {
+          state.lang = 'en';
+          try { localStorage.setItem('ledgerguard_lang', 'en'); } catch (_) {}
+          applyLanguage();
+        });
+        el('langTeBtn').addEventListener('click', () => {
+          state.lang = 'te';
+          try { localStorage.setItem('ledgerguard_lang', 'te'); } catch (_) {}
+          applyLanguage();
+        });
+
+        el('heroQuickAuditBtn').addEventListener('click', () => {
+          const payload = buildPresetPayload('clean');
+          populateForm(payload);
+          submitAudit(payload);
+        });
+        el('heroUploadBtn').addEventListener('click', () => {
+          el('ocrFileInput').click();
+        });
+
+        el('exportCsvBtnTop').addEventListener('click', triggerCsvDownload);
+        el('exportCsvBtnTable').addEventListener('click', triggerCsvDownload);
+        el('copyEmailBtn').addEventListener('click', copyDisputeEmail);
+
+        el('chartScopeAll').addEventListener('click', () => {
+          state.chartScope = 'all';
+          el('chartScopeAll').className = 'px-2.5 py-1 rounded-md font-semibold bg-emerald-500/20 text-emerald-300 transition';
+          el('chartScopeLedger').className = 'px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-white transition';
+          renderCharts();
+        });
+        el('chartScopeLedger').addEventListener('click', () => {
+          state.chartScope = 'ledger';
+          el('chartScopeLedger').className = 'px-2.5 py-1 rounded-md font-semibold bg-emerald-500/20 text-emerald-300 transition';
+          el('chartScopeAll').className = 'px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-white transition';
+          renderCharts();
+        });
+
+        const searchInput = el('searchInput');
+        const clearSearchBtn = el('clearSearchBtn');
+        searchInput.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+          renderTable();
+        });
+        clearSearchBtn.addEventListener('click', () => {
+          searchInput.value = '';
+          state.searchQuery = '';
+          clearSearchBtn.classList.add('hidden');
+          renderTable();
+        });
+
+        document.querySelectorAll('.filter-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeFilter = btn.dataset.filter;
+            renderTable();
+          });
+        });
+
+        el('billsTableBody').addEventListener('click', (e) => {
+          const delBtn = e.target.closest('.delete-bill-btn');
+          if (delBtn) {
+            e.stopPropagation();
+            const id = delBtn.dataset.deleteId;
+            if (id) deleteBill(id);
+            return;
+          }
+          const row = e.target.closest('.bill-row');
+          if (row) {
+            const bill = state.bills.find((b) => b.id === row.dataset.billId);
+            if (bill) {
+              renderAuditResult(bill, true);
+              renderTable();
+            }
+          }
+        });
+
+        const dropZone = el('ocrDropZone');
+        const fileInput = el('ocrFileInput');
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            fileInput.click();
+          }
+        });
+        fileInput.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            simulateOcrFromFile(e.target.files[0]);
+            e.target.value = '';
+          }
+        });
+        ['dragenter', 'dragover'].forEach((evtName) => {
+          dropZone.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropZone.classList.add('dropzone-active');
+          });
+        });
+        ['dragleave', 'drop'].forEach((evtName) => {
+          dropZone.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropZone.classList.remove('dropzone-active');
+          });
+        });
+        dropZone.addEventListener('drop', (e) => {
+          const files = e.dataTransfer?.files;
+          if (files && files[0]) {
+            simulateOcrFromFile(files[0]);
+          }
+        });
+
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const payload = buildPresetPayload(btn.dataset.preset);
+            populateForm(payload);
+            el('ocrNotice').classList.add('hidden');
+            submitAudit(payload);
+          });
+        });
+
+        const syncTotalGst = () => {
+          const cgst = Number(el('cgst').value || 0);
+          const sgst = Number(el('sgst').value || 0);
+          el('totalGst').value = Math.round((cgst + sgst + Number.EPSILON) * 100) / 100;
+          state.totalGstManuallyEdited = false;
+        };
+        el('cgst').addEventListener('input', syncTotalGst);
+        el('sgst').addEventListener('input', syncTotalGst);
+        el('totalGst').addEventListener('input', () => {
+          state.totalGstManuallyEdited = true;
+        });
+
+        el('autoCalcGstBtn').addEventListener('click', () => {
+          const subRaw = Number(el('currentSubtotal').value || 0);
+          if (subRaw <= 0) {
+            el('previousPrice').value = 27000;
+            el('currentSubtotal').value = 28000;
+            el('cgst').value = 700;
+            el('sgst').value = 700;
+            el('totalGst').value = 1400;
+            el('grandTotal').value = 29400;
+            state.totalGstManuallyEdited = false;
+            return;
+          }
+          const halfGst = Math.round((subRaw * 0.09 + Number.EPSILON) * 100) / 100;
+          const totalGst = Math.round((halfGst * 2 + Number.EPSILON) * 100) / 100;
+          const total = Math.round((subRaw + totalGst + Number.EPSILON) * 100) / 100;
+          el('cgst').value = halfGst;
+          el('sgst').value = halfGst;
+          el('totalGst').value = totalGst;
+          el('grandTotal').value = total;
+          state.totalGstManuallyEdited = false;
+        });
+
+        el('resetFormBtn').addEventListener('click', () => {
+          el('auditForm').reset();
+          state.totalGstManuallyEdited = false;
+          el('formError').classList.add('hidden');
+          el('ocrNotice').classList.add('hidden');
+        });
+
+        el('auditForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const payload = getFormPayload();
+          submitAudit(payload);
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        try {
+          const savedLang = localStorage.getItem('ledgerguard_lang');
+          if (savedLang === 'en' || savedLang === 'te') {
+            state.lang = savedLang;
+          }
+        } catch (_) {}
+        refreshIcons();
+        initVault3D();
+        attachCardTilt();
+        wireEvents();
+        applyLanguage();
+        renderCharts();
+        fetchBills();
+      });
+    })();
+  </script>
+</body>
+</html>
