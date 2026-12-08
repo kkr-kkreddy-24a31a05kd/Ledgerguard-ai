@@ -2,6 +2,12 @@
 
 **Offline-first FinTech Invoice, GST & Cash-Leakage Audit Dashboard** built for Indian shops, traders, and MSMEs.
 
+### 🚀 Live Demo
+
+**[Open Live Demo — LedgerGuard AI](https://ledgerguard-ai-n0t8.onrender.com)**
+
+> **Note:** Hosted on a free Render instance — it may take **~40–50 seconds** to wake up on the first load.
+
 > **Core Architecture Rule:**
 > `Rules check GST Math + 15-digit GSTIN Format 100% accurate. AI is used only for Reasoning, NOT for Math.`
 
@@ -56,7 +62,8 @@
 
 4. **Open the dashboard in your browser**:
 
-   Visit [http://localhost:3000](http://localhost:3000)
+   - **Local URL:** Visit [http://localhost:3000](http://localhost:3000) *(available only locally after starting the server with `node server.js`)*
+   - **Live Deployment URL:** [https://ledgerguard-ai-n0t8.onrender.com](https://ledgerguard-ai-n0t8.onrender.com) *(free Render instance; allow ~40–50 seconds for initial cold start)*
 
    The dashboard opens directly with zero login required, and `bills.json` is automatically created if missing.
 
